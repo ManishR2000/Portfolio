@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Download, Linkedin, Mail } from "lucide-react";
 import { profile } from "../../content";
@@ -5,18 +6,25 @@ import { BehanceIcon } from "../icons/BehanceIcon";
 import TechStackSection from "../TechStackSection/TechStackSection";
 import { Button } from "../lightswind/button";
 import { Badge } from "../lightswind/badge";
-import { HangingIdCard } from "../lightswind/HangingIdCard";
+import { HeroCanvasStage } from "./HeroCanvasStage";
+import { HeroCanvasDecor } from "./HeroCanvasDecor";
+import "./heroCanvas.css";
 import { AuroraTextEffect } from "../lightswind/aurora-text-effect";
 import { DotPattern } from "../lightswind/dot-pattern";
 
 export const HeroSection = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const avatarRef = useRef<HTMLDivElement>(null);
   return (
-    <section id="hero" className="relative min-h-[100vh] flex flex-col pt-12 md:pt-16 overflow-hidden bg-background">
+    <section ref={sectionRef} id="hero" className="relative min-h-[100vh] flex flex-col pt-36 md:pt-28 overflow-hidden bg-background">
       {/* Background Dot Pattern with Radial Vignette Shade */}
       <DotPattern width={16} height={16} cx={1} cy={1} cr={1} glow />
+
+      {/* Figma canvas: rulers on the top and left edges, plus a pen curve and shapes in the empty space */}
+      <HeroCanvasDecor sectionRef={sectionRef} avatarRef={avatarRef} />
       
       {/* Main Content Area */}
-      <div className="relative z-10 max-w-7xl mx-auto px-6 w-full flex-1 flex flex-col md:flex-row items-center justify-center gap-12 md:gap-20 pb-12">
+      <div className="relative z-10 max-w-7xl mx-auto pl-10 pr-5 md:pl-14 md:pr-6 w-full flex-1 flex flex-col md:flex-row items-center justify-center gap-10 md:gap-12 pb-0 md:pb-6">
         
         {/* Left Content */}
         <motion.div 
@@ -29,7 +37,7 @@ export const HeroSection = () => {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.2, duration: 0.5 }}
-            className="mb-6"
+            className="mb-12 md:mb-14"
           >
             <Badge variant="outline" size="lg" className="gap-2.5 py-1.5 px-4 glass-panel border-foreground/10">
               <span className="relative flex h-2 w-2">
@@ -46,6 +54,14 @@ export const HeroSection = () => {
             transition={{ delay: 0.3, duration: 0.8 }}
             className="mb-4 text-center md:text-left"
           >
+            {/* The heading is shown "selected", like a text layer in Figma */}
+            <div className="hc-selected inline-flex">
+            <span className="hc-selbox" aria-hidden="true">
+              {[[0, 0], [50, 0], [100, 0], [0, 50], [100, 50], [0, 100], [50, 100], [100, 100]].map(([x, y]) => (
+                <i key={`${x}-${y}`} style={{ left: `${x}%`, top: `${y}%` }} />
+              ))}
+              <span>Heading · Geist Bold</span>
+            </span>
             {/* "Hi, I'm" and the name share one line at the same size */}
             <h1 className="flex flex-wrap items-center justify-center md:justify-start gap-x-[0.25em] font-bold tracking-tight leading-none text-[clamp(2.5rem,4.6vw,4.25rem)]">
               <span className="pb-2">Hi, I'm</span>
@@ -66,6 +82,7 @@ export const HeroSection = () => {
                 />
               </span>
             </h1>
+            </div>
           </motion.div>
 
           <motion.p 
@@ -119,103 +136,14 @@ export const HeroSection = () => {
           </motion.div>
         </motion.div>
 
-        {/* Right Content - Visual Hanging ID Card */}
-        <motion.div 
-          className="flex-1 w-full max-w-md relative flex justify-center items-center py-2"
-          initial={{ opacity: 0, y: -20, filter: "blur(10px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={{ delay: 0.4, duration: 1, ease: [0.16, 1, 0.3, 1] }}
+        {/* Right Content - the avatar between two Figma-style tool stacks (tools and labels are in content.ts, heroCanvas) */}
+        <motion.div
+          className="flex-[1.15] w-full max-w-[620px] relative"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4, duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
         >
-          <HangingIdCard
-            name={profile.name}
-            role={profile.role}
-            badgeId={`${profile.initials}-UX-2026`}
-            accentColor="#8b5cf6"
-            ropeLength={75}
-            ropeColor="#27272a"
-            cardWidth="w-72 sm:w-80 md:w-84"
-          >
-            <div className="flex flex-col h-full bg-card w-full">
-              {/* Card Header Banner with Avatar */}
-              <div className="relative px-5 pt-7 pb-6 flex flex-col items-center bg-gradient-to-br from-purple-700 via-primary to-indigo-950 text-white overflow-hidden">
-                {/* Circuit background overlay */}
-                <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:12px_12px] pointer-events-none" />
-
-                {/* Profile Photo with Dual Glowing Ring */}
-                <div className="mt-1 relative w-28 h-28 rounded-full p-1 bg-gradient-to-tr from-cyan-400 via-primary to-purple-400 backdrop-blur-md shadow-2xl border border-white/50 overflow-hidden group">
-                  {profile.photo ? (
-                    <img
-                      src={profile.photo}
-                      alt={profile.name}
-                      className="w-full h-full object-cover rounded-full filter contrast-105"
-                      loading="eager"
-                    />
-                  ) : (
-                    <div className="w-full h-full rounded-full bg-indigo-950/80 flex items-center justify-center text-3xl font-extrabold tracking-tight text-white">
-                      {profile.initials}
-                    </div>
-                  )}
-                  <div className="absolute bottom-1 right-2 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white shadow-md" />
-                </div>
-              </div>
-
-              {/* Card Body */}
-              <div className="p-5 flex flex-col items-center text-center bg-card text-card-foreground flex-1 gap-3">
-                <div>
-                  <h3 className="text-xl font-extrabold tracking-tight text-foreground">{profile.name}</h3>
-                  <div className="inline-flex items-center gap-1.5 mt-1 px-3 py-0.5 rounded-full bg-primary/10 border border-primary/30 text-primary text-xs font-semibold">
-                    <span>{profile.currentTitle}, {profile.company}</span>
-                  </div>
-                </div>
-
-                <div className="w-full border-t border-border/60 my-0.5" />
-
-                {/* Details 2x2 Grid */}
-                <div className="grid grid-cols-2 gap-2.5 w-full text-left bg-muted/40 p-3 rounded-xl border border-border/50">
-                  <div>
-                    <span className="text-muted-foreground block text-[9px] uppercase tracking-widest font-bold">Specialty</span>
-                    <span className="font-bold text-foreground text-xs">{profile.specialty}</span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground block text-[9px] uppercase tracking-widest font-bold">Location</span>
-                    <span className="font-bold text-foreground text-xs">{profile.location}</span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground block text-[9px] uppercase tracking-widest font-bold">Experience</span>
-                    <span className="font-bold text-foreground text-xs">{profile.experience}</span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground block text-[9px] uppercase tracking-widest font-bold">Focus</span>
-                    <span className="font-bold text-foreground text-xs">UX research</span>
-                  </div>
-                </div>
-
-                {/* HD Barcode & Auth Tag */}
-                <div className="flex flex-col items-center mt-1 w-full gap-1">
-                  <div className="flex gap-[2.5px] items-end h-7 px-3 py-0.5 bg-white/90 dark:bg-black/40 rounded-lg border border-border/40 w-full justify-center">
-                    {Array.from({ length: 36 }).map((_, i) => (
-                      <div
-                        key={i}
-                        className="bg-foreground rounded-[1px]"
-                        style={{
-                          width: i % 4 === 0 ? "3.5px" : i % 2 === 0 ? "2px" : "1px",
-                          height: `${50 + Math.sin(i * 1.4) * 45}%`,
-                        }}
-                      />
-                    ))}
-                  </div>
-                  <div className="flex items-center justify-between w-full px-1 text-[10px]">
-                    <span className="font-mono font-bold tracking-widest text-primary">
-                      {profile.initials}-UX-2026
-                    </span>
-                    <span className="text-muted-foreground font-semibold text-[9px] uppercase tracking-wider">
-                      PORTFOLIO
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </HangingIdCard>
+          <HeroCanvasStage ref={avatarRef} />
         </motion.div>
 
       </div>

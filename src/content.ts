@@ -32,7 +32,7 @@ const presentationSlides = Object.entries(
 export const profile = {
   name: "Manish R",
   initials: "MR",
-  role: "UI/UX & Visual Designer",
+  role: "AI-enabled UI/UX & Visual Designer",
   currentTitle: "Associate Designer",
   company: "HTC Global Services",
   location: "India",
@@ -150,6 +150,21 @@ export const tools = [
   "Claude",
   "ChatGPT",
 ];
+
+// ── Hero canvas (the avatar with your tools on each side) ──
+// Tool names must match the tools list above, so their logos show.
+// Keep both lists about the same length so the two columns line up.
+export const heroCanvas = {
+  greeting: "Hi there! 👋",
+  left: {
+    label: "Design tools",
+    tools: ["Figma", "Framer", "Notion", "Miro", "Adobe Photoshop", "Adobe Illustrator", "Adobe Firefly"],
+  },
+  right: {
+    label: "Presentation & AI",
+    tools: ["Canva", "Microsoft PowerPoint", "Google Slides", "think-cell", "Microsoft Word", "Claude", "ChatGPT"],
+  },
+};
 
 // ── Selected work ───────────────────────────────────────────
 // link: paste a Behance or case-study link; leave "" if there isn't one yet.

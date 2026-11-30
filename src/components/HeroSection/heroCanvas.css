@@ -1,0 +1,99 @@
+/* Hero as a Figma canvas: rulers, vectors, the selected heading, tool stacks and the animated avatar.
+   Kept outside any @layer so these rules win over Tailwind utilities. */
+
+#hero {
+  --hc-sel: #3b82f6;
+  --hc-pink: #f472b6;
+  --hc-ruler-bg: color-mix(in srgb, var(--bg) 88%, var(--fg));
+  --hc-ruler-line: color-mix(in srgb, var(--fg) 12%, transparent);
+  --hc-ruler-tick: color-mix(in srgb, var(--fg) 25%, transparent);
+  --hc-ruler-text: color-mix(in srgb, var(--fg) 45%, transparent);
+  --hc-tile: color-mix(in srgb, var(--card) 92%, transparent);
+}
+
+/* Rulers */
+.hc-ruler { position: absolute; z-index: 20; background: var(--hc-ruler-bg); overflow: hidden; font-size: 10px; color: var(--hc-ruler-text); font-variant-numeric: tabular-nums; pointer-events: none; }
+.hc-ruler-c { left: 0; top: 0; width: 22px; height: 22px; border-right: 1px solid var(--hc-ruler-line); border-bottom: 1px solid var(--hc-ruler-line); }
+.hc-ruler-t { left: 22px; right: 0; top: 0; height: 22px; border-bottom: 1px solid var(--hc-ruler-line); }
+.hc-ruler-l { left: 0; top: 22px; bottom: 0; width: 22px; border-right: 1px solid var(--hc-ruler-line); }
+.hc-ruler i { position: absolute; background: var(--hc-ruler-tick); }
+.hc-ruler-t i { bottom: 0; width: 1px; height: 5px; }
+.hc-ruler-t i.k { height: 9px; }
+.hc-ruler-l i { right: 0; height: 1px; width: 5px; }
+.hc-ruler-l i.k { width: 9px; }
+.hc-ruler span { position: absolute; }
+.hc-ruler-t span { top: 2px; transform: translateX(3px); }
+.hc-ruler-l span { left: 3px; transform: rotate(-90deg); transform-origin: 0 0; }
+.hc-ruler b { position: absolute; background: color-mix(in srgb, var(--hc-sel) 28%, transparent); }
+.hc-ruler-t b { bottom: 0; height: 22px; }
+.hc-ruler-l b { right: 0; width: 22px; }
+
+/* Vectors and shapes, larger screens only */
+.hc-decor { position: absolute; inset: 22px 0 0 22px; z-index: 1; pointer-events: none; display: none; }
+@media (min-width: 768px) { .hc-decor { display: block; } }
+.hc-decor > * { position: absolute; }
+.hc-curve { inset: 0; width: 100%; height: 100%; opacity: .55; overflow: visible; }
+.hc-anchor { transform: translate(-50%, -50%); overflow: visible; }
+.hc-swatch { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted-fg); background: var(--hc-tile); border: 1px solid var(--hc-ruler-line); border-radius: 8px; padding: 6px 10px; }
+.hc-swatch i { width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--hc-ruler-line); }
+
+/* The heading, selected like a text layer */
+.hc-selected { position: relative; }
+.hc-selbox { position: absolute; inset: -6px -10px -2px -10px; border: 1.5px solid var(--hc-sel); pointer-events: none; }
+.hc-selbox i { position: absolute; width: 8px; height: 8px; background: #fff; border: 1.5px solid var(--hc-sel); transform: translate(-50%, -50%); }
+.hc-selbox span { position: absolute; left: -1.5px; top: -22px; font-size: 11px; font-weight: 600; line-height: 1; white-space: nowrap; color: #fff; background: var(--hc-sel); padding: 4px 6px; border-radius: 4px; letter-spacing: 0; }
+
+/* Stage: the avatar between two tool stacks */
+.hc-stage { position: relative; width: 100%; height: 560px; }
+@media (max-width: 767px) { .hc-stage { height: 460px; } }
+
+.hc-stack { position: absolute; z-index: 6; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 12px; padding: 10px; border: 1px dashed #a78bfa; border-radius: 6px; transition: border-color .3s; }
+.hc-stack-l { left: 0; }
+.hc-stack-r { right: 0; }
+.hc-stack.is-picked { border-style: solid; border-color: var(--hc-sel); }
+.hc-stack .hc-h { display: none; position: absolute; width: 8px; height: 8px; background: #fff; border: 1.5px solid var(--hc-sel); transform: translate(-50%, -50%); }
+.hc-stack.is-picked .hc-h { display: block; }
+.hc-stack-label { position: absolute; top: -21px; left: -1px; font-size: 11px; font-weight: 600; color: #c4b5fd; white-space: nowrap; }
+.hc-stack-r .hc-stack-label { left: auto; right: -1px; }
+.hc-stack.is-picked .hc-stack-label { color: #93c5fd; }
+:root:not(.dark) .hc-stack-label { color: #7c3aed; }
+:root:not(.dark) .hc-stack.is-picked .hc-stack-label { color: #2563eb; }
+.hc-hug { display: none; position: absolute; left: 50%; bottom: -24px; transform: translateX(-50%); background: var(--hc-sel); color: #fff; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.hc-stack.is-picked .hc-hug { display: block; }
+.hc-item { display: flex; align-items: center; gap: 8px; font-size: 13px; white-space: nowrap; color: var(--fg); }
+.hc-stack-r .hc-item { flex-direction: row-reverse; }
+.hc-box { width: 34px; height: 34px; flex: none; border-radius: 9px; display: grid; place-items: center; background: var(--hc-tile); border: 1px solid var(--hc-ruler-line); }
+.hc-box img { width: 20px; height: 20px; object-fit: contain; }
+.hc-letters { font-size: 10px; font-weight: 700; }
+@media (max-width: 520px) { .hc-name { display: none; } .hc-box { width: 30px; height: 30px; } .hc-stack { gap: 10px; padding: 8px; } }
+
+.hc-gap { position: absolute; z-index: 7; width: 2px; background: var(--hc-pink); transition: top .5s, height .5s; pointer-events: none; }
+.hc-dist { position: absolute; z-index: 7; height: 1px; background: var(--hc-pink); transition: left .5s, width .5s, top .5s; pointer-events: none; }
+.hc-gap b, .hc-dist b { position: absolute; background: var(--hc-pink); color: #111; font-size: 11px; font-weight: 700; line-height: 16px; padding: 0 5px; border-radius: 3px; }
+.hc-gap b { left: 8px; top: 50%; transform: translateY(-50%); }
+.hc-dist b { left: 50%; top: -20px; transform: translateX(-50%); }
+@media (max-width: 520px) { .hc-dist { display: none; } }
+
+/* Avatar */
+.hc-avatar { position: absolute; z-index: 5; left: 50%; bottom: 0; transform: translateX(-50%); height: 84%; aspect-ratio: 423 / 1000; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hc-breathe { position: absolute; inset: 0; transform-origin: 50% 100%; animation: hc-breathe 4.6s ease-in-out infinite alternate; }
+@keyframes hc-breathe { from { transform: scale(1, 1); } to { transform: scale(1.008, 1.012) translateY(-1px); } }
+.hc-avatar img { position: absolute; display: block; user-select: none; }
+.hc-main, .hc-wave, .hc-wave > img:first-child { inset: 0; width: 100%; height: 100%; }
+.hc-main, .hc-wave { transition: opacity .22s ease; }
+.hc-wave { position: absolute; opacity: 0; }
+.hc-blink { opacity: 0; }
+.hc-avatar.is-blinking .hc-blink { opacity: 1; }
+.hc-avatar.is-waving .hc-main, .hc-avatar.is-waving .hc-blink { opacity: 0; }
+.hc-avatar.is-waving .hc-wave { opacity: 1; }
+.hc-avatar.is-waving .hc-hand { animation: hc-wave .38s ease-in-out 5 alternate .15s; }
+@keyframes hc-wave { from { transform: rotate(-9deg); } to { transform: rotate(12deg); } }
+.hc-hi { position: absolute; z-index: 2; left: 50%; top: -11%; background: #fff; color: #111; font-weight: 700; font-size: 15px; padding: 8px 13px; border-radius: 14px; white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.35); opacity: 0; transform: translate(-50%, 8px) scale(.85); transform-origin: 50% 100%; transition: opacity .25s, transform .35s cubic-bezier(.3,1.6,.5,1); pointer-events: none; }
+.hc-hi::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; background: #fff; transform: translateX(-50%) rotate(45deg); border-radius: 2px; }
+.hc-avatar.is-waving .hc-hi { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 520px) { .hc-hi { font-size: 13px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hc-breathe, .hc-avatar.is-waving .hc-hand { animation: none; }
+  .hc-gap, .hc-dist { transition: none; }
+}
