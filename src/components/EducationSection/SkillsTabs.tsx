@@ -21,11 +21,14 @@ const styleFor = (id: string) => TAB_STYLE[id] ?? TAB_STYLE.ui;
 const AUTOPLAY_SECONDS = 7;
 // Scroll-step mode (large screens): when the block reaches the top it holds in place and each scroll gesture
 // moves exactly one tab; after the last tab the page carries on
-const PIN_TOP_PX = 112; // where the block holds, clear of the floating header
+const PIN_TOP_PX = 112; // preferred spot for the held block, clear of the floating header
+const HEADER_CLEARANCE_PX = 100; // the tabs must always sit below the floating header
 const SNAP_ZONE_PX = 160; // how close the block must be to that spot before it locks in
-const GESTURE_GAP_MS = 220; // a pause this long between wheel events starts a new gesture (ends trackpad momentum)
-const MIN_STEP_MS = 520; // never switch faster than this, so each transition can finish
-const SCROLL_MODE_QUERY = "(min-width: 1024px) and (min-height: 840px)"; // the held block (~706px) plus header room must fit on screen
+const STEP_INTERVAL_MS = 650; // while scrolling continues, move one tab at most this often (each transition can finish)
+const STEP_DISTANCE_PX = 40; // scroll at least this much (one mouse-wheel notch is ~100) before the next tab, so tiny trackpad drift doesn't flip tabs
+// Scroll-step mode is for large screens. Whether the block fits is measured live (see below), so it works on
+// shorter laptop screens too: there the block holds a little higher and the heading tucks under the header.
+const SCROLL_MODE_QUERY = "(min-width: 1024px)";
 
 const useMediaQuery = (query: string) => {
   const [matches, setMatches] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
@@ -222,7 +225,31 @@ export default function SkillsTabs({ heading }: { heading: React.ReactNode }) {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   // ── Scroll-step mode: one scroll gesture = one tab ──
-  const scrollMode = useMediaQuery(SCROLL_MODE_QUERY);
+  const wideScreen = useMediaQuery(SCROLL_MODE_QUERY);
+  // Live fit check: where the block should hold, and whether the tabs and card fit on this screen
+  const [fit, setFit] = useState<{ ok: boolean; pinTop: number }>({ ok: false, pinTop: PIN_TOP_PX });
+  const pinTopRef = useRef(PIN_TOP_PX);
+  useEffect(() => {
+    if (!wideScreen) return;
+    const measure = () => {
+      const block = blockRef.current;
+      const tabs = block?.querySelector<HTMLElement>("[role=tablist]");
+      if (!block || !tabs) return;
+      const blockH = block.offsetHeight;
+      const tabsOffset = tabs.getBoundingClientRect().top - block.getBoundingClientRect().top; // heading height above the tabs
+      const bottomGap = 12;
+      // Prefer the usual spot; on shorter screens hold higher, but never so high that the tabs go under the header
+      const pinTop = Math.max(HEADER_CLEARANCE_PX - tabsOffset, Math.min(PIN_TOP_PX, window.innerHeight - blockH - bottomGap));
+      const ok = pinTop + blockH + bottomGap <= window.innerHeight;
+      pinTopRef.current = pinTop;
+      setFit((f) => (f.ok === ok && f.pinTop === pinTop ? f : { ok, pinTop }));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    const t = window.setTimeout(measure, 600); // re-check once fonts and images have settled
+    return () => { window.removeEventListener("resize", measure); window.clearTimeout(t); };
+  }, [wideScreen]);
+  const scrollMode = wideScreen && fit.ok;
   const lenis = useLenis();
   const blockRef = useRef<HTMLDivElement | null>(null);
   const activeRef = useRef(active);
@@ -230,42 +257,46 @@ export default function SkillsTabs({ heading }: { heading: React.ReactNode }) {
 
   useEffect(() => {
     if (!scrollMode) return;
-    let lastWheel = 0;
     let lastStep = 0;
-    let gestureUsed = false;
+    let travelled = 0; // scroll distance since the last tab change
 
     const onWheel = (e: WheelEvent) => {
       const block = blockRef.current;
       if (!block || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
       const now = performance.now();
-      const newGesture = now - lastWheel > GESTURE_GAP_MS;
-      lastWheel = now;
-      if (newGesture) gestureUsed = false;
-
       const dir = e.deltaY > 0 ? 1 : -1;
       const top = block.getBoundingClientRect().top;
       const current = activeRef.current;
       const canStep = dir > 0 ? current < tabs.length - 1 : current > 0;
-      const nearPin = top < PIN_TOP_PX + SNAP_ZONE_PX && top > PIN_TOP_PX - SNAP_ZONE_PX;
-      // Let the page scroll normally unless the block is at its spot and there's a tab to move to
-      if (!nearPin || !canStep) return;
+      const pinTop = pinTopRef.current;
+      const nearPin = top < pinTop + SNAP_ZONE_PX && top > pinTop - SNAP_ZONE_PX;
+      if (!nearPin) return; // away from Skills: the page scrolls normally
+
+      const settled = Math.abs(top - pinTop) <= 2;
+      // Just reached the first or last tab: hold a moment so it's seen, then let the page carry on
+      const justArrived = now - lastStep < STEP_INTERVAL_MS;
+      if (!canStep && (settled ? !justArrived : true)) return;
 
       // Hold the page: stop the smooth-scroll library and the browser from moving it
       e.preventDefault();
       e.stopPropagation();
 
-      // Arriving at the block: settle it exactly in place; this gesture doesn't change the tab
-      if (Math.abs(top - PIN_TOP_PX) > 2) {
-        const y = window.scrollY + top - PIN_TOP_PX;
+      // Arriving at the block: settle it exactly in place first
+      if (!settled) {
+        const y = window.scrollY + top - pinTop;
         if (lenis) lenis.scrollTo(y, { duration: 0.45, lock: true, force: true });
         else window.scrollTo({ top: y, behavior: "smooth" });
-        gestureUsed = true;
+        lastStep = now; // the first tab change follows one interval later
+        travelled = 0;
         return;
       }
-      // One step per gesture, and not faster than the transition
-      if (gestureUsed || now - lastStep < MIN_STEP_MS) return;
-      gestureUsed = true;
+      if (!canStep) return; // holding on the first/last tab for a moment
+
+      // Continuous scrolling walks through the tabs at a steady pace; single notches move one tab each
+      travelled += Math.abs(e.deltaY);
+      if (now - lastStep < STEP_INTERVAL_MS || travelled < STEP_DISTANCE_PX) return;
       lastStep = now;
+      travelled = 0;
       setActiveDir([current + dir, dir]);
     };
 
@@ -401,7 +432,7 @@ export default function SkillsTabs({ heading }: { heading: React.ReactNode }) {
 
           {/* Fixed size: every tab's content is laid out invisibly in the same grid cell, so the card always takes
               the height of the tallest tab and nothing below it moves when the tab changes */}
-          <div className="relative p-6 md:p-10 grid">
+          <div className="relative p-6 md:p-8 grid">
             {tabs.map((tab) => (
               <div key={`size-${tab.id}`} aria-hidden className="invisible [grid-area:1/1]">
                 <PanelSizer tab={tab} />
