@@ -1,7 +1,7 @@
 // What I do: four cards in a 2×2 grid. Clicking a card grows it into a detail overlay (a shared-element
 // morph, the card itself expands); clicking outside, pressing Esc or the close button shrinks it back, and
 // clicking another card switches straight to that one.
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, LayoutGroup, MotionConfig } from "framer-motion";
 import { LayoutTemplate, MessagesSquare, Presentation, Palette, Plus, X, CheckCircle2, ArrowRight } from "lucide-react";
 import { useLenis } from "lenis/react";
@@ -21,6 +21,38 @@ const iconFor = (id: string) => ICONS[id] ?? LayoutTemplate;
 const EASE = [0.22, 1, 0.36, 1] as const;
 const MORPH = { type: "spring", stiffness: 300, damping: 32 } as const;
 
+/* ── Hover glow (same look as the MagicCard cards elsewhere) ── */
+// The cursor position is written straight to CSS variables, so moving the mouse doesn't re-render the card
+const GLOW_SIZE = 300;
+const trackGlow = (e: React.MouseEvent<HTMLElement>) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--glow-x", `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty("--glow-y", `${e.clientY - r.top}px`);
+};
+const resetGlow = (e: React.MouseEvent<HTMLElement>) => {
+  e.currentTarget.style.setProperty("--glow-x", `-${GLOW_SIZE}px`);
+  e.currentTarget.style.setProperty("--glow-y", `-${GLOW_SIZE}px`);
+};
+const GLOW_AT = `${GLOW_SIZE}px circle at var(--glow-x, -${GLOW_SIZE}px) var(--glow-y, -${GLOW_SIZE}px)`;
+const GLOW_SPOT: React.CSSProperties = {
+  background: `radial-gradient(${GLOW_AT}, var(--card-spotlight), transparent 75%)`,
+};
+const GLOW_RING: React.CSSProperties = {
+  background: `radial-gradient(${GLOW_AT}, #8b5cf6, #38bdf8, transparent 70%)`,
+  padding: "1.5px",
+  mask: "linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)",
+  WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+  WebkitMaskComposite: "xor",
+};
+
+// Glow layers inside the scrollable detail panel: pinned to the visible part of the panel
+const GLOW_PANEL: React.CSSProperties = {
+  top: "calc(var(--glow-scroll, 0px) - 1px)",
+  left: "-1px",
+  right: "-1px",
+  height: "calc(100% + 2px)",
+};
+
 /* ── A card in the grid ── */
 const ServiceCard = ({ item, onOpen }: { item: Service; onOpen: () => void }) => {
   const Icon = iconFor(item.id);
@@ -30,24 +62,32 @@ const ServiceCard = ({ item, onOpen }: { item: Service; onOpen: () => void }) =>
       layoutId={`service-${item.id}`}
       transition={MORPH}
       onClick={onOpen}
+      onMouseMove={trackGlow}
+      onMouseLeave={resetGlow}
       data-service-id={item.id}
       aria-haspopup="dialog"
-      className="group relative h-full w-full flex flex-col text-left rounded-[2rem] border border-border/80 bg-card/80 p-8 shadow-xl overflow-hidden cursor-pointer hover:border-primary/40 hover:-translate-y-1 hover:shadow-2xl transition-[border-color,transform,box-shadow] duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+      className="group relative h-full w-full flex flex-col text-left rounded-[2rem] border border-border/80 bg-card/80 p-8 shadow-xl overflow-hidden cursor-pointer hover:-translate-y-1 hover:shadow-2xl transition-[border-color,transform,box-shadow] duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
     >
+      {/* Hover glow, matching the Career and Education cards: a soft sheen inside plus a thin
+          violet-to-blue outline, both following the cursor */}
+      <span aria-hidden="true" className="pointer-events-none absolute -inset-px rounded-[inherit] opacity-0 group-hover:opacity-100 transition-opacity duration-300" style={GLOW_SPOT} />
+      <span aria-hidden="true" className="pointer-events-none absolute -inset-px rounded-[inherit] opacity-0 group-hover:opacity-100 transition-opacity duration-300" style={GLOW_RING} />
+
       <motion.div
         layoutId={`service-icon-${item.id}`}
         transition={MORPH}
-        className="w-14 h-14 rounded-2xl bg-background border border-border/80 flex items-center justify-center shadow-sm mb-8 text-foreground"
+        className="relative w-14 h-14 rounded-2xl bg-background border border-border/80 flex items-center justify-center shadow-sm mb-8 text-foreground"
       >
         <Icon className="w-6 h-6" />
       </motion.div>
-      <motion.h3 layoutId={`service-title-${item.id}`} transition={MORPH} className="text-2xl font-bold mb-3 text-foreground tracking-tight w-fit">
+      <motion.h3 layoutId={`service-title-${item.id}`} transition={MORPH} className="relative text-2xl font-bold mb-3 text-foreground tracking-tight w-fit">
         {item.title}
       </motion.h3>
-      <p className="text-muted-foreground leading-relaxed mb-6">{item.description}</p>
+      {/* text-pretty keeps a single word from sitting alone on the last line */}
+      <p className="relative text-muted-foreground leading-relaxed mb-6 text-lg text-pretty">{item.description}</p>
 
       {/* Always-visible prompt (works on touch screens too, unlike hover-only hints); the arrow nudges on hover */}
-      <span className="mt-auto pt-5 border-t border-border/60 flex items-center gap-2 text-sm font-semibold text-muted-foreground group-hover:text-primary transition-colors">
+      <span className="relative mt-auto pt-5 border-t border-border/60 flex items-center gap-2 text-sm font-semibold text-muted-foreground group-hover:text-primary transition-colors">
         View details
         <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
       </span>
@@ -74,14 +114,22 @@ const ServiceOverlay = ({ item, onClose }: { item: Service; onClose: () => void 
       aria-modal="true"
       aria-labelledby={`service-dialog-title-${item.id}`}
       onClick={(e) => e.stopPropagation()}
-      className="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-[2rem] border border-border/80 bg-card p-8 md:p-10 shadow-2xl pointer-events-auto"
+      onMouseMove={trackGlow}
+      onMouseLeave={resetGlow}
+      onScroll={(e) => e.currentTarget.style.setProperty("--glow-scroll", `${e.currentTarget.scrollTop}px`)}
+      className="group relative w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-[2rem] border border-border/80 bg-card p-8 md:p-10 shadow-2xl pointer-events-auto"
     >
+      {/* Same hover glow as the cards. The panel can scroll, so the glow layers move with the scroll
+          to stay on the panel's visible edges. */}
+      <span aria-hidden="true" className="pointer-events-none absolute rounded-[inherit] opacity-0 group-hover:opacity-100 transition-opacity duration-300" style={{ ...GLOW_PANEL, ...GLOW_SPOT }} />
+      <span aria-hidden="true" className="pointer-events-none absolute rounded-[inherit] opacity-0 group-hover:opacity-100 transition-opacity duration-300" style={{ ...GLOW_PANEL, ...GLOW_RING }} />
+
       <button
         ref={closeRef}
         type="button"
         onClick={onClose}
         aria-label="Close"
-        className="absolute top-6 right-6 w-10 h-10 rounded-full border border-border/80 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
+        className="absolute top-6 right-6 w-10 h-10 rounded-full border border-border/80 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/40 hover:rotate-90 transition-all duration-300 focus-visible:outline-2 focus-visible:outline-primary"
       >
         <X className="w-4 h-4" />
       </button>
@@ -89,7 +137,7 @@ const ServiceOverlay = ({ item, onClose }: { item: Service; onClose: () => void 
       <motion.div
         layoutId={`service-icon-${item.id}`}
         transition={MORPH}
-        className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center mb-6 text-primary"
+        className="relative w-14 h-14 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center mb-6 text-primary"
       >
         <Icon className="w-6 h-6" />
       </motion.div>
@@ -97,13 +145,14 @@ const ServiceOverlay = ({ item, onClose }: { item: Service; onClose: () => void 
         layoutId={`service-title-${item.id}`}
         transition={MORPH}
         id={`service-dialog-title-${item.id}`}
-        className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground w-fit"
+        className="relative text-3xl md:text-4xl font-extrabold tracking-tight text-foreground w-fit"
       >
         {item.title}
       </motion.h3>
 
       {/* Details fade in once the card has started to grow, and out quickly when it shrinks back */}
       <motion.div
+        className="relative"
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0, transition: { delay: 0.12, duration: 0.35, ease: EASE } }}
         exit={{ opacity: 0, transition: { duration: 0.1 } }}
@@ -178,7 +227,7 @@ export const ServicesSection = () => {
         className="mb-16 text-center"
       >
         <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-4">{services.heading}</h2>
-        <p className="text-muted-foreground max-w-2xl mx-auto">{services.intro}</p>
+        <p className="text-muted-foreground max-w-2xl mx-auto text-lg md:text-xl">{services.intro}</p>
       </motion.div>
 
       <MotionConfig reducedMotion="user">

@@ -1,11 +1,13 @@
 // Lightswind UI: 3D Hover Gallery (from lightswind.com/components/3d-hover-gallery, supplied by Manish).
-// Kept exactly as published. The only changes are marked "PORTFOLIO FIX" below; none of them alter the animation:
+// Kept exactly as published. Changes are marked "PORTFOLIO FIX" or "PORTFOLIO CHANGE" below; none of them alter the animation:
 //   1. Image addresses are quoted, so links containing brackets or spaces load correctly.
 //   2. On touch screens a tap opens the card (the original opens it on the hover a tap fires, then the click closes it again).
 //   3. The file is named hover-gallery-3d.tsx because an older, different 3d-hover-gallery.js already exists in this folder.
+//   4. PORTFOLIO CHANGE: the "Explore" arrow under each description is removed, because the designs have no links.
+//   5. PORTFOLIO CHANGE: cards marked "expandable" show a small expand icon in the top-right corner while open.
 import React, { useRef, useEffect, useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { Maximize2 } from "lucide-react";
 
 const cn = (...classes: any[]) => classes.filter(Boolean).join(" ");
 
@@ -16,6 +18,8 @@ export interface GalleryItem {
   description: string;
   color?: string;
   glow?: string;
+  // PORTFOLIO CHANGE: cards that open a full view show an expand icon while open
+  expandable?: boolean;
 }
 
 export interface ThreeDHoverGalleryProps {
@@ -111,7 +115,7 @@ const ThreeDHoverGallery: React.FC<ThreeDHoverGalleryProps> = ({
   const lastPointerType = useRef<string>("mouse");
 
   // Normalize data sources
-  const galleryItems = useMemo(() => {
+  const galleryItems = useMemo<GalleryItem[]>(() => { // PORTFOLIO CHANGE: typed so the "expandable" flag is known
     if (items && items.length > 0) return items;
     if (images && images.length > 0) {
       return images.map((url, index) => {
@@ -294,6 +298,22 @@ const ThreeDHoverGallery: React.FC<ThreeDHoverGalleryProps> = ({
                 )}
               />
 
+              {/* PORTFOLIO CHANGE: expand icon on the open card, telling visitors a click shows the full design */}
+              <AnimatePresence>
+                {isActive && item.expandable && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                    transition={{ duration: 0.3, delay: 0.1 }}
+                    className="absolute top-4 right-4 z-[5] w-9 h-9 rounded-full bg-black/45 backdrop-blur-sm border border-white/25 text-white flex items-center justify-center pointer-events-none"
+                    aria-hidden="true"
+                  >
+                    <Maximize2 className="w-4 h-4" />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
               {/* Dynamic Overlay Content (shown only on active card) */}
               <div className="absolute inset-0 flex flex-col justify-end p-5 z-[4] text-white overflow-hidden">
                 <AnimatePresence>
@@ -332,17 +352,7 @@ const ThreeDHoverGallery: React.FC<ThreeDHoverGalleryProps> = ({
                         {item.description}
                       </motion.p>
 
-                      {/* Explore Arrow button */}
-                      <motion.div
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -5 }}
-                        transition={{ duration: 0.3, delay: 0.2 }}
-                        className="flex items-center gap-1 text-[9px] font-bold tracking-widest uppercase text-zinc-100 hover:text-primarylw-2 group/btn"
-                      >
-                        <span>Explore</span>
-                        <ArrowRight className="w-3 h-3 transition-transform duration-200 group-hover/btn:translate-x-1" />
-                      </motion.div>
+                      {/* PORTFOLIO CHANGE: the "Explore" arrow link was removed at Manish's request, as these designs have no links */}
                     </div>
                   )}
                 </AnimatePresence>

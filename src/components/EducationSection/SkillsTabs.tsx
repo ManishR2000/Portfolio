@@ -259,11 +259,13 @@ export default function SkillsTabs({ heading }: { heading: React.ReactNode }) {
     if (!scrollMode) return;
     let lastStep = 0;
     let travelled = 0; // scroll distance since the last tab change
+    let lastWheel = -Infinity; // when the person last scrolled with a wheel or trackpad
 
     const onWheel = (e: WheelEvent) => {
       const block = blockRef.current;
       if (!block || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
       const now = performance.now();
+      lastWheel = now;
       const dir = e.deltaY > 0 ? 1 : -1;
       const top = block.getBoundingClientRect().top;
       const current = activeRef.current;
@@ -300,9 +302,37 @@ export default function SkillsTabs({ heading }: { heading: React.ReactNode }) {
       setActiveDir([current + dir, dir]);
     };
 
+    // PORTFOLIO FIX: a fast flick can carry the block straight past its holding spot between two wheel events,
+    // so Skills got skipped. Watch the scroll position too: if the block crosses the spot while the person is
+    // scrolling and there are still tabs to show in that direction, pull it back and hold it there.
+    let lastTop = blockRef.current?.getBoundingClientRect().top ?? 0;
+    const onScroll = () => {
+      const block = blockRef.current;
+      if (!block) return;
+      const top = block.getBoundingClientRect().top;
+      const prev = lastTop;
+      lastTop = top;
+      if (performance.now() - lastWheel > 800) return; // menu links and other jumps scroll past freely
+      const pinTop = pinTopRef.current;
+      const current = activeRef.current;
+      const crossedDown = prev > pinTop + 2 && top < pinTop - 2 && current < tabs.length - 1;
+      const crossedUp = prev < pinTop - 2 && top > pinTop + 2 && current > 0;
+      if (!crossedDown && !crossedUp) return;
+      const y = window.scrollY + top - pinTop;
+      if (lenis) lenis.scrollTo(y, { duration: 0.35, lock: true, force: true });
+      else window.scrollTo({ top: y, behavior: "auto" });
+      lastStep = performance.now();
+      travelled = 0;
+      lastTop = pinTop;
+    };
+
     // Capture phase on the document runs before the smooth-scroll library's own wheel handler
     document.addEventListener("wheel", onWheel, { passive: false, capture: true });
-    return () => document.removeEventListener("wheel", onWheel, { capture: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      document.removeEventListener("wheel", onWheel, { capture: true });
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [scrollMode, lenis, tabs.length]);
 
   const select = (i: number, byUser: boolean) => {

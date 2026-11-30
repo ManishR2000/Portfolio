@@ -55,8 +55,9 @@ export const HeroSection = () => {
                 {profile.name}
               </span>
 
-              {/* Dark theme: aurora text effect */}
-              <span className="hidden dark:inline-flex">
+              {/* Dark theme: aurora text effect. The effect needs its own black box; "lighten" blending makes
+                  that box disappear into the page gradient while the animated text stays exactly the same. */}
+              <span className="hidden dark:inline-flex mix-blend-lighten">
                 <AuroraTextEffect
                   text={profile.name}
                   fontSize="clamp(2.5rem, 4.6vw, 4.25rem)"
@@ -83,13 +84,19 @@ export const HeroSection = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6, duration: 0.8 }}
           >
-            <Button size="lg" onClick={() => document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" })} className="rounded-full px-7 h-12 bg-primary text-primary-foreground font-semibold flex items-center gap-2 hover:bg-primary/90 transition-all shadow-[0_0_20px_rgba(139,92,246,0.3)] hover:shadow-[0_0_30px_rgba(139,92,246,0.5)] hover:-translate-y-1">
+            {/* PORTFOLIO FIX: the lift happens inside a wrapper that stays still. Lifting the button itself moved it
+                out from under a cursor resting on its bottom edge, so it flickered up and down. */}
+            <span className="group inline-flex">
+            <Button size="lg" onClick={() => document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" })} className="rounded-full px-7 h-12 bg-primary text-primary-foreground font-semibold flex items-center gap-2 hover:bg-primary/90 transition-all shadow-[0_0_20px_rgba(139,92,246,0.3)] group-hover:shadow-[0_0_30px_rgba(139,92,246,0.5)] group-hover:-translate-y-1">
               View Work <ArrowRight className="w-4 h-4" />
             </Button>
+            </span>
             {profile.resumeUrl && (
-              <Button size="lg" variant="outline" onClick={() => window.open(profile.resumeUrl, "_blank", "noopener")} className="rounded-full px-7 h-12 glass-panel text-foreground font-semibold flex items-center gap-2 hover:bg-foreground/10 transition-all hover:-translate-y-1 border-foreground/10">
+              <span className="group inline-flex">
+              <Button size="lg" variant="outline" onClick={() => window.open(profile.resumeUrl, "_blank", "noopener")} className="rounded-full px-7 h-12 glass-panel text-foreground font-semibold flex items-center gap-2 hover:bg-foreground/10 transition-all group-hover:-translate-y-1 border-foreground/10">
                 Resume <Download className="w-4 h-4" />
               </Button>
+              </span>
             )}
           </motion.div>
 
@@ -100,13 +107,13 @@ export const HeroSection = () => {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.8, duration: 0.8 }}
           >
-            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="text-muted-foreground hover:text-foreground transition-colors hover:-translate-y-1 transform duration-200">
+            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="text-muted-foreground hover:text-foreground transition-colors *:transition-transform *:duration-200 hover:*:-translate-y-1">
               <Linkedin className="w-5 h-5" />
             </a>
-            <a href={profile.behance} target="_blank" rel="noopener noreferrer" aria-label="Behance" className="text-muted-foreground hover:text-foreground transition-colors hover:-translate-y-1 transform duration-200 w-5 h-5 flex items-center justify-center">
+            <a href={profile.behance} target="_blank" rel="noopener noreferrer" aria-label="Behance" className="text-muted-foreground hover:text-foreground transition-colors *:transition-transform *:duration-200 hover:*:-translate-y-1 w-5 h-5 flex items-center justify-center">
               <BehanceIcon />
             </a>
-            <a href={`mailto:${profile.email}`} aria-label="Email" className="text-muted-foreground hover:text-foreground transition-colors hover:-translate-y-1 transform duration-200">
+            <a href={`mailto:${profile.email}`} aria-label="Email" className="text-muted-foreground hover:text-foreground transition-colors *:transition-transform *:duration-200 hover:*:-translate-y-1">
               <Mail className="w-5 h-5" />
             </a>
           </motion.div>

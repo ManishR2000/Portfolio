@@ -25,17 +25,17 @@ export const RecognitionSection = () => (
 
     {/* Lightswind Glowing Cards. Each card has its own GlowingCards container, so its glow appears only while the
         cursor is over that card (one shared container would also light the neighbouring cards). */}
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-10">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
       {recognition.awards.map((award, i) => {
         const { glow, icon: Icon, iconClass } = CARD_STYLE[i % CARD_STYLE.length];
         return (
           <GlowingCards key={award.name} enableGlow={true} glowRadius={25} padding="0" maxWidth="100%" className="h-full">
-            <GlowingCard glowColor={glow} className="space-y-4 w-full">
+            <GlowingCard glowColor={glow} className="space-y-4 w-full p-8 rounded-[2rem] border-border/80 bg-card/80 shadow-xl">
               <div className="flex items-center space-x-2">
                 <Icon className={`w-6 h-6 ${iconClass}`} />
                 <h3 className="text-xl font-semibold text-gray-900 dark:text-white">{award.name}</h3>
               </div>
-              <p className="text-gray-600 dark:text-gray-300">{award.description}</p>
+              <p className="text-gray-600 dark:text-gray-300 text-[17px] leading-[1.55] lg:max-xl:text-balance">{award.description}</p>
               <div className="flex items-center text-sm text-gray-500 dark:text-gray-400">
                 <Award className="w-4 h-4 mr-2" />
                 Received {award.count.replace("×", "")} times at McKinsey &amp; Company

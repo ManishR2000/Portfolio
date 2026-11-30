@@ -16,6 +16,11 @@
 }
 
 @layer base {
+  /* No single word left alone on the last line of a paragraph or list item, anywhere on the site */
+  p, li, blockquote {
+    text-wrap: pretty;
+  }
+
   :root {
     --bg: #f8fafc;
     --fg: #0f172a;
@@ -30,7 +35,7 @@
   }
 
   .dark {
-    --bg: #0f1014;
+    --bg: #0b0b0c;
     --fg: #fafafa;
     --card: #16171b;
     --card-fg: #fafafa;
@@ -48,8 +53,19 @@
     min-height: 100vh;
   }
   
-  .dark body {
-    background-image: radial-gradient(circle at top right, rgba(139, 92, 246, 0.15) 0%, transparent 60%), radial-gradient(circle at bottom left, rgba(14, 165, 233, 0.1) 0%, transparent 50%);
+  /* Dark mode background: near-black with a soft steel-blue glow at the top left and a warm
+     copper glow in the opposite corner, at the bottom right. It is fixed to the screen, so the glow stays
+     in view while the page scrolls. Light mode is unchanged. */
+  .dark body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 70% 60% at 8% 0%, rgba(78, 98, 140, 0.38) 0%, rgba(78, 98, 140, 0.12) 45%, transparent 75%),
+      radial-gradient(ellipse 65% 60% at 92% 92%, rgba(128, 90, 62, 0.34) 0%, rgba(128, 90, 62, 0.10) 50%, transparent 80%),
+      #0b0b0c;
   }
 
   /* View Transition API overrides for Lightswind ToggleTheme */
@@ -84,4 +100,33 @@
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+}
+
+/* Dark mode: let the page gradient show behind the hero, which otherwise has a solid background.
+   Kept outside any @layer so it wins over the hero's bg-background utility. */
+.dark #hero {
+  background-color: transparent;
+}
+/* The hero's content box normally forms its own layer (z-10), which stops the name's aurora effect
+   from blending with the page behind it. Dropping that layer in dark mode lets the effect's black box
+   blend away ("lighten" on its wrapper in HeroSection) while the content still sits above the dot pattern. */
+.dark #hero > .z-10 {
+  z-index: auto;
+}
+
+/* Hover spotlight inside the Career, Certifications and Education cards: a gentle sheen
+   under the cursor (the thin violet-to-blue outline is drawn separately by MagicCard) */
+:root {
+  --card-spotlight: rgba(139, 92, 246, 0.12);
+}
+.dark {
+  --card-spotlight: rgba(255, 255, 255, 0.07);
+}
+
+/* "See more" buttons: label colour once the fill has swept in (the fill is near-black in light mode, white in dark) */
+.see-more-btn:hover {
+  color: #ffffff;
+}
+.dark .see-more-btn:hover {
+  color: #09090b;
 }

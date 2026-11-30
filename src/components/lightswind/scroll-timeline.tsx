@@ -347,7 +347,7 @@ export const ScrollTimeline = ({
                     <MagicCard
                       className="p-6 rounded-[2rem] border border-border/80 bg-card/80 cursor-default"
                       gradientSize={280}
-                      gradientColor="rgba(139, 92, 246, 0.12)"
+                      gradientColor="var(--card-spotlight)"
                       gradientFrom="#8b5cf6"
                       gradientTo="#38bdf8"
                     >
@@ -381,7 +381,8 @@ export const ScrollTimeline = ({
                             {event.subtitle}
                           </p>
                         )}
-                        <p className="text-muted-foreground">
+                        {/* PORTFOLIO CHANGE: description 1px larger (17px) with more line spacing, and text-pretty so no single word sits alone on the last line */}
+                        <p className="text-muted-foreground text-[17px] leading-[1.75] text-pretty">
                           {event.description}
                         </p>
                       </div>

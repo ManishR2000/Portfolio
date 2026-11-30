@@ -78,7 +78,7 @@ export const AboutSection = () => {
                     className="text-4xl font-extrabold tracking-tight text-foreground"
                   />
                 </h3>
-                <p className="relative text-sm font-medium text-muted-foreground">{stat.label}</p>
+                <p className="relative text-sm font-medium text-muted-foreground text-balance">{stat.label}</p>
               </motion.div>
             );
           })}

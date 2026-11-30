@@ -2,6 +2,20 @@
 import dashboardCover from "./assets/projects/dashboard-cover.webp";
 import petsyncCover from "./assets/projects/petsync-cover.webp";
 
+// Visual design pieces (stored in src/assets/visual): a cropped card image, plus the "-full" whole design that opens on click
+import brumoCoffee from "./assets/visual/01-brumo-coffee.webp";
+import brumoCoffeeFull from "./assets/visual/01-brumo-coffee-full.webp";
+import loopfiRouter from "./assets/visual/02-loopfi-router.webp";
+import loopfiRouterFull from "./assets/visual/02-loopfi-router-full.webp";
+import tharCarousel from "./assets/visual/03-thar-carousel.webp";
+import tharCarouselFull from "./assets/visual/03-thar-carousel-full.webp";
+import cavinsCoconutWater from "./assets/visual/04-cavins-coconut-water.webp";
+import cavinsCoconutWaterFull from "./assets/visual/04-cavins-coconut-water-full.webp";
+import logofolio from "./assets/visual/05-logofolio.webp";
+import logofolioFull from "./assets/visual/05-logofolio-full.webp";
+import teaMan from "./assets/visual/06-tea-man.webp";
+import teaManFull from "./assets/visual/06-tea-man-full.webp";
+
 // Presentation slides (stored in src/assets/presentation, shown in file-name order)
 const presentationSlides = Object.entries(
   import.meta.glob("./assets/presentation/*.{webp,png,jpg,jpeg}", { eager: true, import: "default" })
@@ -29,8 +43,10 @@ export const profile = {
     "I design clear interfaces, executive presentations and brand visuals, turning complex ideas into designs that are easy to understand and use.",
   // Paste a link to a square photo of yourself here (leave "" to show your initials instead)
   photo: "",
-  // Paste your Google Drive resume link here; the Resume button appears once this is filled in
-  resumeUrl: "",
+  // Your resume lives at public/resume.pdf (link: manishr2000.github.io/Portfolio/resume.pdf).
+  // To update it, upload a new file named exactly resume.pdf into the public folder; this link never changes.
+  // Set this to "" to hide the Resume button.
+  resumeUrl: `${import.meta.env.BASE_URL}resume.pdf`,
   email: "manishr2620@gmail.com",
   linkedin: "https://www.linkedin.com/in/manish2000",
   behance: "https://www.behance.net/manish200620",
@@ -58,7 +74,7 @@ export const services = {
     {
       id: "ui",
       title: "UI Design",
-      description: "Clean, consistent interfaces, from first wireframe to final screen.",
+      description: "Clean, consistent interfaces, from the first wireframe to the final polished screen.",
       summary:
         "I design interface layouts with clear visual hierarchy, so people see what matters first. In Figma I build wireframes, screen flows and polished screens, including recreating UI from reference images to match client requirements.",
       points: [
@@ -73,7 +89,7 @@ export const services = {
     {
       id: "research",
       title: "UX Research",
-      description: "Understanding users first, so the design answers real problems.",
+      description: "Understanding real users first, so every design solves the problems that matter.",
       summary:
         "Before designing, I work to understand the people who will use it. I analyse user interviews and feedback, find the pain points, and turn them into clear requirements, using GenAI to organise findings faster.",
       points: [
@@ -88,7 +104,7 @@ export const services = {
     {
       id: "presentation",
       title: "Presentation Design",
-      description: "Story-driven executive decks built from complex business content.",
+      description: "Story-driven executive decks that turn complex business content into clear decisions.",
       summary:
         "I turn dense business content into clear, client-ready presentations: 100+ decks at HTC and 20+ a week at McKinsey. That covers structure, data visualisation and brand-compliant templates, often under tight deadlines.",
       points: [
@@ -103,7 +119,7 @@ export const services = {
     {
       id: "graphic",
       title: "Graphic Design",
-      description: "Brand-consistent visuals for marketing campaigns and events.",
+      description: "Brand-consistent visuals that make marketing campaigns and events stand out.",
       summary:
         "I create marketing and event visuals that stay on brand across every channel, with 35+ branded assets delivered for campaigns and internal events, including AI-assisted ideation for imagery.",
       points: [
@@ -149,12 +165,15 @@ export const projects = {
         title: "Presales dashboard redesign",
         subtitle: "Redesigning a sales team’s dashboard in real time: One Live View, Faster Entries, Clearer Insights",
         link: "https://manishr2000.github.io/Sales_Dashboard_Redesign/",
+        status: "",
         image: dashboardCover,
       },
       {
         title: "PetSync app",
-        subtitle: "A self-initiated, end-to-end case study for a pet health app that turns smart-collar data into alerts owners can trust",
+        subtitle: "A self-initiated, end-to-end case study for a smart-collar pet app",
         link: "",
+        // A small tag under the description; leave "" for none
+        status: "Coming Soon",
         image: petsyncCover,
       },
     ],
@@ -171,10 +190,52 @@ export const projects = {
   visual: {
     heading: "Visual Design",
     intro: "Posters, social media and event collateral.",
-    // Each design: an image link, a title, a category and a one-line description.
-    // While this list is empty, placeholder cards show. The gallery works best with about 5–8 designs;
-    // put your strongest first, and everything else lives on Behance.
-    items: [] as { url: string; title: string; category: string; description: string }[],
+    // Each design: a card image, the full design (opens on click), a title, a category and a one-line description. Strongest first.
+    // The gallery always shows 7 cards; any spare cards show a "Coming Soon" design.
+    items: [
+      {
+        url: brumoCoffee,
+        full: brumoCoffeeFull,
+        title: "Brumo Coffee Brand Identity",
+        category: "Brand Identity",
+        description: "A warm café identity system: logo suite, colour palette, typography, plus packaging, merch and signage mockups.",
+      },
+      {
+        url: loopfiRouter,
+        full: loopfiRouterFull,
+        title: "LoopFi Router Product Page",
+        category: "Product Landing Page",
+        description: "A long-scroll product page that turns speed, security and coverage specs into quick, scannable feature blocks.",
+      },
+      {
+        url: tharCarousel,
+        full: tharCarouselFull,
+        title: "Mahindra Thar Instagram Carousel",
+        category: "Social Media Carousel",
+        description: "A swipeable carousel that tells the Thar story slide by slide: bold launch cover, awards, safety tech and engine specs.",
+      },
+      {
+        url: cavinsCoconutWater,
+        full: cavinsCoconutWaterFull,
+        title: "Cavin's Coconut Water Poster",
+        category: "Creative Ad Poster",
+        description: "A surreal ad concept where a coconut pours an oasis into the desert, selling refreshment in a single image.",
+      },
+      {
+        url: logofolio,
+        full: logofolioFull,
+        title: "Logofolio: 8 Brand Marks",
+        category: "Logo Design",
+        description: "Eight logos across security, travel, logistics, retail and tech, each built on a simple, memorable mark.",
+      },
+      {
+        url: teaMan,
+        full: teaManFull,
+        title: "Tea Man Chai Offer Poster",
+        category: "Promotional Poster",
+        description: "An appetising offer poster for a Chennai tea stall, built around one clear price: tea and biscuit for Rs 15.",
+      },
+    ] as { url: string; full: string; title: string; category: string; description: string }[],
     seeMoreLabel: "See more on Behance",
     seeMoreUrl: "https://www.behance.net/manish200620",
   },
@@ -197,7 +258,7 @@ export const career = {
       title: "Business Presentation Specialist",
       company: "McKinsey & Company",
       description:
-        "Partnered with consultants and senior stakeholders to deliver 20+ client-ready executive decks a week in PowerPoint and Google Slides. Turned dense slides into clear stories with infographics and data visualisation, built custom templates to client brand guidelines, and managed projects end to end. Recognised with 17 internal awards for quality and stakeholder feedback.",
+        "Partnered with consultants and senior stakeholders to deliver 20+ client-ready executive decks a week in PowerPoint and Google Slides. Turned dense slides into clear stories with infographics and data visualisation, built custom templates to client brand guidelines, and managed projects end\u00a0to\u00a0end.",
     },
     {
       years: "Oct 2023 – Jun 2024",

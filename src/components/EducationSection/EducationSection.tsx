@@ -7,7 +7,8 @@ import { skills, certifications, education } from "../../content";
 const cardProps = {
   className: "p-8 rounded-[2.25rem] border border-border/80 bg-card/80 shadow-xl",
   gradientSize: 300,
-  gradientColor: "rgba(139, 92, 246, 0.12)",
+  // Soft spotlight inside the card (white sheen in dark mode, faint violet in light mode; set in index.css)
+  gradientColor: "var(--card-spotlight)",
   gradientFrom: "#8b5cf6",
   gradientTo: "#38bdf8",
 };
