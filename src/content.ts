@@ -1,3 +1,14 @@
+// Project cover images (stored in src/assets/projects)
+import dashboardCover from "./assets/projects/dashboard-cover.webp";
+import petsyncCover from "./assets/projects/petsync-cover.webp";
+
+// Presentation slides (stored in src/assets/presentation, shown in file-name order)
+const presentationSlides = Object.entries(
+  import.meta.glob("./assets/presentation/*.{webp,png,jpg,jpeg}", { eager: true, import: "default" })
+)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([, url]) => url as string);
+
 // ─────────────────────────────────────────────────────────────
 //  ALL THE TEXT ON YOUR PORTFOLIO LIVES IN THIS FILE.
 //  To change wording, edit the text between the quotes and save.
@@ -137,21 +148,23 @@ export const projects = {
       {
         title: "Presales dashboard redesign",
         subtitle: "Redesigning a sales team’s dashboard in real time: One Live View, Faster Entries, Clearer Insights",
-        link: "",
-        image: "",
+        link: "https://manishr2000.github.io/Sales_Dashboard_Redesign/",
+        image: dashboardCover,
       },
       {
         title: "PetSync app",
         subtitle: "A self-initiated, end-to-end case study for a pet health app that turns smart-collar data into alerts owners can trust",
         link: "",
-        image: "",
+        image: petsyncCover,
       },
     ],
   },
   presentation: {
     heading: "Presentation Design",
     intro: "Executive decks, data visualisation and brand templates.",
-    images: [] as string[],
+    // Every image in src/assets/presentation is picked up automatically, in file-name order
+    // (slides are dealt across the three rows: 1st, 2nd, 3rd, 1st…). To add a slide, drop a file in that folder.
+    images: presentationSlides,
     seeMoreLabel: "See more on Behance",
     seeMoreUrl: "https://www.behance.net/manish200620",
   },

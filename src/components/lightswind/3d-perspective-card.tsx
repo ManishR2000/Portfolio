@@ -9,6 +9,7 @@
 //   3. Optional children are shown on the card face (used for the case-study text), and image links are quoted.
 //   4. Visitors who turn on reduced motion get a still card.
 //   5. The outer area's padding can be overridden (containerStyle), so the card can line up with page spacing.
+//   6. The image size can be set (backgroundSize), so a full cover image can show instead of the demo's deep zoom.
 "use client";
 
 import React, { useRef, useEffect } from "react";
@@ -24,6 +25,8 @@ interface ThreeDPerspectiveCardProps {
   children?: React.ReactNode;
   /** PORTFOLIO FIX 5: optional override for the outer area's padding/min-height (the demo uses 40px and 400px) */
   containerStyle?: React.CSSProperties;
+  /** PORTFOLIO FIX 6: how large the image is drawn (the demo uses "450%", a deep zoom for its pan effect) */
+  backgroundSize?: string;
 }
 
 // PORTFOLIO CHANGE (requested by Manish): subtle motion, one card at a time.
@@ -62,6 +65,7 @@ const ThreeDPerspectiveCard: React.FC<ThreeDPerspectiveCardProps> = ({
   height = "350px",
   children,
   containerStyle,
+  backgroundSize = "450%",
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const shineRef = useRef<HTMLDivElement>(null);
@@ -163,7 +167,7 @@ const ThreeDPerspectiveCard: React.FC<ThreeDPerspectiveCardProps> = ({
           style={{
             backgroundImage: `url("${image}")`,
             // Background size is large to allow for parallax scrolling effect
-            backgroundSize: "450%",
+            backgroundSize,
           }}
         >
           <div className="tdpc-front">

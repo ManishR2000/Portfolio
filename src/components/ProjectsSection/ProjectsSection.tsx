@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowUpRight, Presentation, ImageIcon } from "lucide-react";
+import { ArrowUpRight, ExternalLink, Presentation, ImageIcon } from "lucide-react";
 import { projects } from "../../content";
 import { BehanceIcon } from "../icons/BehanceIcon";
 import { ThreeDScrollTriggerContainer, ThreeDScrollTriggerRow } from "../lightswind/3d-scroll-trigger";
@@ -28,16 +28,24 @@ const CASE_STUDY_PLACEHOLDER = `data:image/svg+xml;utf8,${encodeURIComponent(
 )}`;
 
 const CaseStudyCard = ({ item, index }: { item: (typeof projects.ux.items)[number]; index: number }) => {
+  const hasLink = Boolean(item.link);
   const content = (
-    <div className="absolute inset-0 flex flex-col justify-end p-7 md:p-8 bg-gradient-to-t from-black/90 via-black/35 to-transparent text-left">
-      <span className="self-start mb-3 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white text-xs font-semibold">
+    <div className="absolute inset-0 flex flex-col justify-end p-7 md:p-8 bg-gradient-to-t from-black/90 via-black/40 to-transparent text-left">
+      {/* External link badge: tells visitors this opens in a new tab */}
+      {hasLink && (
+        <span className="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/15 backdrop-blur-md border border-white/30 flex items-center justify-center text-white transition-colors group-hover/case:bg-white group-hover/case:text-black">
+          <ArrowUpRight className="w-5 h-5" />
+        </span>
+      )}
+      {/* Text sizes are 2px larger than the original layout for legibility */}
+      <span className="self-start mb-3 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white text-sm font-semibold">
         Case study
       </span>
-      <h4 className="text-2xl md:text-3xl font-extrabold text-white mb-2 tracking-tight">{item.title}</h4>
-      <p className="text-sm md:text-base font-medium text-white/80">{item.subtitle}</p>
-      {item.link && (
-        <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-white">
-          View case study <ArrowUpRight className="w-4 h-4" />
+      <h4 className="text-[26px] md:text-[32px] leading-tight font-extrabold text-white mb-2 tracking-tight">{item.title}</h4>
+      <p className="text-base md:text-lg font-medium text-white/80">{item.subtitle}</p>
+      {hasLink && (
+        <span className="mt-4 inline-flex items-center gap-1.5 text-base font-semibold text-white">
+          View live project <ExternalLink className="w-4 h-4" />
         </span>
       )}
     </div>
@@ -49,11 +57,19 @@ const CaseStudyCard = ({ item, index }: { item: (typeof projects.ux.items)[numbe
         image={item.image || CASE_STUDY_PLACEHOLDER}
         width="100%"
         height="420px"
+        // A real cover shows whole, slightly enlarged so the subtle pan has room; the placeholder keeps the demo zoom
+        backgroundSize={item.image ? "auto 112%" : "450%"}
         // No padding above, so the gap under the heading matches the other sub-sections; a little room below and at the sides for the tilt
         containerStyle={{ padding: "0 8px 16px", minHeight: 0 }}
       >
-        {item.link ? (
-          <a href={item.link} target="_blank" rel="noopener noreferrer" aria-label={`${item.title} case study`}>
+        {hasLink ? (
+          <a
+            href={item.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${item.title}: view live project (opens in a new tab)`}
+            className="group/case absolute inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white rounded-[10px]"
+          >
             {content}
           </a>
         ) : (
