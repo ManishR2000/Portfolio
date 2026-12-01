@@ -179,7 +179,7 @@ export const projects = {
       {
         title: "Presales dashboard redesign",
         subtitle: "Redesigning a sales team’s dashboard in real time: One Live View, Faster Entries, Clearer Insights",
-        link: "https://manishr2000.github.io/Sales_Dashboard_Redesign/",
+        link: "https://manishr2000.github.io/Sales_Dashboard_Redesign_Casestudy/",
         status: "",
         image: dashboardCover,
       },
