@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { motion, useSpring } from "framer-motion";
+import { motion, useMotionValue, useSpring } from "framer-motion";
 import { cn } from "../lib/utils";
 
 const DefaultCursorSVG = ({ size = 25, color = "currentColor", className }: { size?: number; color?: string; className?: string }) => {
@@ -39,11 +39,14 @@ export interface SmoothCursorProps {
   size?: number;
   color?: string;
   hideOnLeave?: boolean;
+  /** No longer used: the trailing dots were removed so the cursor has no lag. */
   trailLength?: number;
+  /** No longer used: the trailing dots were removed so the cursor has no lag. */
   showTrail?: boolean;
   rotateOnMove?: boolean;
   scaleOnClick?: boolean;
   glowEffect?: boolean;
+  /** No longer used: the cursor always sits exactly on the pointer. */
   magneticDistance?: number;
   magneticElements?: string;
   onCursorMove?: (pos: { x: number; y: number }) => void;
@@ -64,12 +67,9 @@ export function SmoothCursor({
   size = 22,
   color = "currentColor",
   hideOnLeave = true,
-  trailLength = 5,
-  showTrail = false,
   rotateOnMove = true,
   scaleOnClick = true,
   glowEffect = false,
-  magneticDistance = 50,
   magneticElements = "a, button, [role='button'], input, textarea, select, .cursor-pointer, [data-magnetic]",
   onCursorMove,
   onCursorEnter,
@@ -78,15 +78,16 @@ export function SmoothCursor({
 }: SmoothCursorProps) {
   const [isVisible, setIsVisible] = useState(true);
   const [isHoveringInteractive, setIsHoveringInteractive] = useState(false);
-  const [trail, setTrail] = useState<{ x: number; y: number }[]>([]);
   const lastMousePos = useRef({ x: 0, y: 0 });
   const velocity = useRef({ x: 0, y: 0 });
   const lastUpdateTime = useRef(Date.now());
   const previousAngle = useRef(0);
   const accumulatedRotation = useRef(0);
 
-  const cursorX = useSpring(0, springConfig);
-  const cursorY = useSpring(0, springConfig);
+  // Position follows the pointer instantly (no spring), so there is no lag or trailing.
+  // Only the rotation and click-scale stay animated.
+  const cursorX = useMotionValue(0);
+  const cursorY = useMotionValue(0);
   const rotation = useSpring(0, {
     ...springConfig,
     damping: 50,
@@ -121,27 +122,8 @@ export function SmoothCursor({
       lastMousePos.current = currentPos;
     };
 
-    const updateTrail = (pos: { x: number; y: number }) => {
-      if (!showTrail || isHoveringInteractive) return;
-      setTrail((prev) => [pos, ...prev.slice(0, trailLength - 1)]);
-    };
-
-    const findMagneticElement = (x: number, y: number) => {
-      const elements = document.querySelectorAll(magneticElements);
-      for (const element of Array.from(elements)) {
-        const rect = element.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
-        const distance = Math.sqrt(Math.pow(x - centerX, 2) + Math.pow(y - centerY, 2));
-        if (distance < magneticDistance) {
-          return { x: centerX, y: centerY, distance };
-        }
-      }
-      return null;
-    };
-
     const smoothMouseMove = (e: MouseEvent) => {
-      let currentPos = { x: e.clientX, y: e.clientY };
+      const currentPos = { x: e.clientX, y: e.clientY };
 
       // Detect if hovering over clickable/pointer element
       const target = e.target as HTMLElement | null;
@@ -156,18 +138,7 @@ export function SmoothCursor({
         document.body.style.cursor = "none";
       }
 
-      const magneticTarget = findMagneticElement(currentPos.x, currentPos.y);
-
-      if (magneticTarget) {
-        const strength = 1 - magneticTarget.distance / magneticDistance;
-        currentPos = {
-          x: currentPos.x + (magneticTarget.x - currentPos.x) * strength * 0.35,
-          y: currentPos.y + (magneticTarget.y - currentPos.y) * strength * 0.35,
-        };
-      }
-
       updateVelocity(currentPos);
-      updateTrail(currentPos);
 
       const speed = Math.sqrt(Math.pow(velocity.current.x, 2) + Math.pow(velocity.current.y, 2));
       cursorX.set(currentPos.x);
@@ -210,30 +181,41 @@ export function SmoothCursor({
       }
     };
 
-    let rafId: number;
-    const throttledMouseMove = (e: MouseEvent) => {
-      if (rafId) return;
-      rafId = requestAnimationFrame(() => {
-        smoothMouseMove(e);
-        rafId = 0;
-      });
-    };
-
     document.body.style.cursor = "none";
-    window.addEventListener("mousemove", throttledMouseMove);
+
+    // Hide the normal system arrow everywhere the custom cursor is shown, even on
+    // elements that set their own cursor (e.g. cards with "cursor-default").
+    // Without this, those spots showed two cursors at once.
+    // Links, buttons and other clickable things are left alone, so they keep the hand.
+    const clickable = magneticElements
+      .split(",")
+      .map((sel) => sel.trim())
+      .filter(Boolean)
+      .flatMap((sel) => [sel, `${sel} *`])
+      .join(", ");
+    const hideNativeCursor = document.createElement("style");
+    hideNativeCursor.setAttribute("data-smooth-cursor", "");
+    hideNativeCursor.textContent = [
+      `*:not(${clickable}) { cursor: none !important; }`,
+      `:is(${clickable}) { cursor: pointer; }`,
+      `textarea, input:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"]) { cursor: text; }`,
+    ].join("\n");
+    document.head.appendChild(hideNativeCursor);
+
+    window.addEventListener("mousemove", smoothMouseMove);
     document.addEventListener("mouseenter", handleMouseEnter);
     document.addEventListener("mouseleave", handleMouseLeave);
     document.addEventListener("mousedown", handleMouseDown);
     document.addEventListener("mouseup", handleMouseUp);
 
     return () => {
-      window.removeEventListener("mousemove", throttledMouseMove);
+      window.removeEventListener("mousemove", smoothMouseMove);
       document.removeEventListener("mouseenter", handleMouseEnter);
       document.removeEventListener("mouseleave", handleMouseLeave);
       document.removeEventListener("mousedown", handleMouseDown);
       document.removeEventListener("mouseup", handleMouseUp);
       document.body.style.cursor = "auto";
-      if (rafId) cancelAnimationFrame(rafId);
+      hideNativeCursor.remove();
     };
   }, [
     cursorX,
@@ -241,12 +223,9 @@ export function SmoothCursor({
     rotation,
     scale,
     disabled,
-    showTrail,
-    trailLength,
     rotateOnMove,
     scaleOnClick,
     hideOnLeave,
-    magneticDistance,
     magneticElements,
     onCursorMove,
     onCursorEnter,
@@ -258,26 +237,6 @@ export function SmoothCursor({
 
   return (
     <>
-      {showTrail &&
-        !isHoveringInteractive &&
-        trail.map((pos, index) => (
-          <motion.div
-            key={index}
-            style={{
-              position: "fixed",
-              left: pos.x,
-              top: pos.y,
-              translateX: "-50%",
-              translateY: "-50%",
-              zIndex: 9998 - index,
-              pointerEvents: "none",
-              opacity: ((trailLength - index) / trailLength) * 0.4,
-              scale: ((trailLength - index) / trailLength) * 0.7,
-            }}
-            className="w-2.5 h-2.5 bg-primary rounded-full pointer-events-none"
-          />
-        ))}
-
       <motion.div
         style={{
           position: "fixed",
