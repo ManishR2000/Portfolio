@@ -45,12 +45,14 @@ const GLOW_RING: React.CSSProperties = {
   WebkitMaskComposite: "xor",
 };
 
-// Glow layers inside the scrollable detail panel: pinned to the visible part of the panel
+// Glow layers inside the scrollable detail panel: pinned to the visible part of the panel.
+// They stay exactly inside the panel's edges; poking out even 1px made the panel think it had extra
+// content, which showed empty scrollbars on cards that have nothing to scroll.
 const GLOW_PANEL: React.CSSProperties = {
-  top: "calc(var(--glow-scroll, 0px) - 1px)",
-  left: "-1px",
-  right: "-1px",
-  height: "calc(100% + 2px)",
+  top: "var(--glow-scroll, 0px)",
+  left: 0,
+  right: 0,
+  height: "100%",
 };
 
 /* ── A card in the grid ── */
@@ -117,7 +119,10 @@ const ServiceOverlay = ({ item, onClose }: { item: Service; onClose: () => void 
       onMouseMove={trackGlow}
       onMouseLeave={resetGlow}
       onScroll={(e) => e.currentTarget.style.setProperty("--glow-scroll", `${e.currentTarget.scrollTop}px`)}
-      className="group relative w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-[2rem] border border-border/80 bg-card p-8 md:p-10 shadow-2xl pointer-events-auto"
+      // data-lenis-prevent: the page's smooth scroll (Lenis) is paused while a card is open and was swallowing
+      // the mouse wheel / trackpad, so long cards could only be scrolled by dragging the scrollbar
+      data-lenis-prevent
+      className="group relative w-full max-w-2xl max-h-[85vh] overflow-y-auto overflow-x-hidden overscroll-contain rounded-[2rem] border border-border/80 bg-card p-8 md:p-10 shadow-2xl pointer-events-auto"
     >
       {/* Same hover glow as the cards. The panel can scroll, so the glow layers move with the scroll
           to stay on the panel's visible edges. */}
