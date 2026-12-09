@@ -186,9 +186,9 @@ export const projects = {
       {
         title: "PetSync app",
         subtitle: "A self-initiated, end-to-end case study for a smart-collar pet app",
-        link: "",
+        link: "https://manishr2000.github.io/PetSync-UX-Case-Study/",
         // A small tag under the description; leave "" for none
-        status: "Coming Soon",
+        status: "",
         image: petsyncCover,
       },
     ],
