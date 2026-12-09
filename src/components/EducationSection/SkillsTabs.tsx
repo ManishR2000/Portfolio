@@ -1,6 +1,7 @@
 // Skills: top tabs with a sliding pill, hover follower, auto-play progress, direction-aware
 // transitions, a per-tab accent glow, and spotlight skill cards.
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence, MotionConfig, useInView, useReducedMotion } from "framer-motion";
 import { useLenis } from "lenis/react";
 import { LayoutTemplate, MessagesSquare, Palette, Sparkles } from "lucide-react";
@@ -20,7 +21,7 @@ const styleFor = (id: string) => TAB_STYLE[id] ?? TAB_STYLE.ui;
 
 const AUTOPLAY_SECONDS = 7;
 // Scroll-step mode (large screens): when the block reaches the top it holds in place and each scroll gesture
-// moves exactly one tab; after the last tab the page carries on
+// moves exactly one tab; after the last tab the page carries on. Scrolling back up is not held: the page passes freely
 const PIN_TOP_PX = 112; // preferred spot for the held block, clear of the floating header
 const HEADER_CLEARANCE_PX = 100; // the tabs must always sit below the floating header
 const SNAP_ZONE_PX = 160; // how close the block must be to that spot before it locks in
@@ -29,6 +30,70 @@ const STEP_DISTANCE_PX = 40; // scroll at least this much (one mouse-wheel notch
 // Scroll-step mode is for large screens. Whether the block fits is measured live (see below), so it works on
 // shorter laptop screens too: there the block holds a little higher and the heading tucks under the header.
 const SCROLL_MODE_QUERY = "(min-width: 1024px)";
+
+/* ── Backdrop motion: a layer behind the Skills card that moves up a step with each tab, so stepping through the
+   tabs feels like scrolling down. It sits behind everything, fades in as Skills settles into place and fades out
+   once you scroll on. Large screens only (where the tabs step). ── */
+//   "dots"      – a field of fine dots drifts upwards
+//   "lines"     – faint graph-paper lines slide upwards
+//   "particles" – specks at three depths rise, the nearer ones further (parallax)
+//   "orbs"      – soft glows in the tab's colour float upwards at different speeds
+//   "none"      – no backdrop motion
+type Backdrop = "dots" | "lines" | "particles" | "orbs" | "none";
+const BACKDROP: Backdrop = "particles"; // change this word to switch to another style
+const BACKDROP_STEP_PX = 120; // how far the backdrop moves per tab
+const BACKDROP_FADE_PX = 420; // the backdrop is fully visible at the holding spot and gone this far from it
+
+// Fixed positions for the particles so they never jump between renders: [x %, y %, size px, depth 1-3]
+const PARTICLES: [number, number, number, number][] = Array.from({ length: 70 }, (_, i) => {
+  const r = (n: number) => ((Math.sin(i * 127.1 + n * 311.7) * 43758.5453) % 1 + 1) % 1;
+  return [r(1) * 100, r(2) * 100, 1 + Math.round(r(3) * 2), 1 + Math.floor(r(4) * 3)];
+});
+
+const SkillsBackdrop = ({ kind, step, rgb, layerRef }: { kind: Backdrop; step: number; rgb: string; layerRef: React.RefObject<HTMLDivElement | null> }) => {
+  const shift = -step * BACKDROP_STEP_PX;
+  const t = { duration: 0.9, ease: EASE };
+  // The moving sheet is taller than the screen so no edge ever shows while it slides
+  const sheet = "absolute left-0 right-0 top-0 h-[calc(100%+800px)]";
+  const fadeMask = "[mask-image:radial-gradient(ellipse_75%_70%_at_50%_50%,black_30%,transparent_80%)]";
+  return createPortal(
+    <div ref={layerRef} aria-hidden className={`fixed inset-0 -z-[1] pointer-events-none overflow-hidden ${fadeMask}`} style={{ opacity: 0 }}>
+      {kind === "dots" && (
+        <motion.div
+          className={`${sheet} [background-image:radial-gradient(rgba(160,160,170,0.32)_1.2px,transparent_1.4px)] [background-size:30px_30px]`}
+          initial={false} animate={{ y: shift }} transition={t}
+        />
+      )}
+      {kind === "lines" && (
+        <motion.div
+          className={`${sheet} [background-image:linear-gradient(rgba(160,160,170,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(160,160,170,0.07)_1px,transparent_1px)] [background-size:120px_60px]`}
+          initial={false} animate={{ y: shift }} transition={t}
+        />
+      )}
+      {kind === "particles" && [1, 2, 3].map((depth) => (
+        <motion.div key={depth} className={sheet} initial={false} animate={{ y: shift * (0.5 + depth * 0.4) }} transition={t}>
+          {PARTICLES.filter((pt) => pt[3] === depth).map(([x, y, size], i) => (
+            <span key={i} className="absolute rounded-full"
+              style={{ left: `${x}%`, top: `${y}%`, width: size + depth - 1, height: size + depth - 1, background: `rgba(200,200,210,${0.15 + depth * 0.12})` }} />
+          ))}
+        </motion.div>
+      ))}
+      {kind === "orbs" && [
+        { x: "12%", y: "30%", size: 420, speed: 0.6, alpha: 0.16 },
+        { x: "70%", y: "55%", size: 520, speed: 1.1, alpha: 0.13 },
+        { x: "40%", y: "95%", size: 360, speed: 1.6, alpha: 0.12 },
+      ].map((o, i) => (
+        <motion.div key={i} className="absolute rounded-full blur-3xl"
+          style={{ left: o.x, top: o.y, width: o.size, height: o.size, marginLeft: -o.size / 2, marginTop: -o.size / 2 }}
+          initial={false}
+          animate={{ y: shift * o.speed, background: `radial-gradient(circle, rgba(${rgb},${o.alpha}), transparent 65%)` }}
+          transition={t}
+        />
+      ))}
+    </div>,
+    document.body,
+  );
+};
 
 const useMediaQuery = (query: string) => {
   const [matches, setMatches] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
@@ -267,6 +332,8 @@ export default function SkillsTabs({ heading }: { heading: React.ReactNode }) {
       const now = performance.now();
       lastWheel = now;
       const dir = e.deltaY > 0 ? 1 : -1;
+      // PORTFOLIO CHANGE: only scrolling down steps through the tabs. Scrolling up passes Skills like a normal section.
+      if (dir < 0) return;
       const top = block.getBoundingClientRect().top;
       const current = activeRef.current;
       const canStep = dir > 0 ? current < tabs.length - 1 : current > 0;
@@ -312,12 +379,14 @@ export default function SkillsTabs({ heading }: { heading: React.ReactNode }) {
       const top = block.getBoundingClientRect().top;
       const prev = lastTop;
       lastTop = top;
+      // Once Skills has gone fully off the bottom of the screen (the visitor scrolled up past it), quietly go back to
+      // the first tab, so scrolling down again steps through all four from the start
+      if (top >= window.innerHeight && activeRef.current !== 0) setActiveDir([0, 0]);
       if (performance.now() - lastWheel > 800) return; // menu links and other jumps scroll past freely
       const pinTop = pinTopRef.current;
       const current = activeRef.current;
       const crossedDown = prev > pinTop + 2 && top < pinTop - 2 && current < tabs.length - 1;
-      const crossedUp = prev < pinTop - 2 && top > pinTop + 2 && current > 0;
-      if (!crossedDown && !crossedUp) return;
+      if (!crossedDown) return; // scrolling up is never held
       const y = window.scrollY + top - pinTop;
       if (lenis) lenis.scrollTo(y, { duration: 0.35, lock: true, force: true });
       else window.scrollTo({ top: y, behavior: "auto" });
@@ -364,9 +433,25 @@ export default function SkillsTabs({ heading }: { heading: React.ReactNode }) {
   };
 
   const { rgb } = styleFor(tabs[active].id);
+  const backdrop: Backdrop = reduceMotion || !scrollMode ? "none" : BACKDROP;
+
+  // Backdrop visibility follows how close Skills is to its holding spot
+  const backdropRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (backdrop === "none") return;
+    const update = () => {
+      const r = blockRef.current?.getBoundingClientRect();
+      const near = r ? Math.max(0, 1 - Math.abs(r.top - pinTopRef.current) / BACKDROP_FADE_PX) : 0;
+      if (backdropRef.current) backdropRef.current.style.opacity = String(near);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [backdrop]);
 
   return (
     <MotionConfig reducedMotion="user">
+      {backdrop !== "none" && <SkillsBackdrop kind={backdrop} step={active} rgb={rgb} layerRef={backdropRef} />}
       <div
         ref={(el) => { blockRef.current = el; (rootRef as React.MutableRefObject<HTMLDivElement | null>).current = el; }}
         onPointerEnter={() => setPaused(true)}
