@@ -1,12 +1,7 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
-    <script>
-      // Dark mode by default; switch to light only if the visitor chose it before
-      try {
-        if (localStorage.getItem("theme") === "light") document.documentElement.classList.remove("dark");
-      } catch (e) {}
-    </script>
+    <!-- Light theme only for now (a dark version comes later); the theme switch is off -->
     <meta charset="UTF-8" />
     <!-- Tab icon: the "MR" logo (files in the public folder) -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -24,7 +19,11 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#0b0b0c" />
+    <meta name="theme-color" content="#dedad3" />
+    <!-- Albert Sans: the one typeface used across the site -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..800&display=swap" rel="stylesheet" />
   </head> 
   <body>
     <div id="root"></div>

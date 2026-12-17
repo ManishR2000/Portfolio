@@ -76,7 +76,9 @@ export function SmoothCursor({
   onCursorLeave,
   disabled = false,
 }: SmoothCursorProps) {
-  const [isVisible, setIsVisible] = useState(true);
+  // PORTFOLIO FIX: hidden until the mouse first moves. It used to sit at the top-left corner (0, 0)
+  // before any movement, and forever on screens that report touch, where it never activates.
+  const [isVisible, setIsVisible] = useState(false);
   const [isHoveringInteractive, setIsHoveringInteractive] = useState(false);
   const lastMousePos = useRef({ x: 0, y: 0 });
   const velocity = useRef({ x: 0, y: 0 });
@@ -123,6 +125,7 @@ export function SmoothCursor({
     };
 
     const smoothMouseMove = (e: MouseEvent) => {
+      setIsVisible(true);
       const currentPos = { x: e.clientX, y: e.clientY };
 
       // Detect if hovering over clickable/pointer element

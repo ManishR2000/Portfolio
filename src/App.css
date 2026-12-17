@@ -4,13 +4,13 @@
 
 
 @theme {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: "Albert Sans", system-ui, sans-serif;
 }
 
 @import "./components/lightswind.css";
 
 * {
-  font-family: "Geist Sans", sans-serif !important;
+  font-family: "Albert Sans", system-ui, sans-serif !important;
 }
 
 

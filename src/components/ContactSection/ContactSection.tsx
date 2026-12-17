@@ -1,117 +1,77 @@
-import { motion } from "framer-motion";
-import { useState } from "react";
-import { Send, MapPin, Mail, Linkedin } from "lucide-react";
+import { ArrowRight, ArrowUp, ArrowUpRight } from "lucide-react";
 import { profile, contact } from "../../content";
-import { Input } from "../lightswind/input";
-import { Textarea } from "../lightswind/textarea";
-import { Button } from "../lightswind/button";
 
-export const ContactSection = () => {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
+// Contact: a full-width near-black band that closes the page (options A + D combined).
+// Top: availability, the heading and one line with the email address.
+// Bottom: LinkedIn, Behance and Resume links on the left, the Get in touch button on the right.
+// Very bottom: the copyright and a Back to top button. This band is the end of the page (no footer below it).
+// The band stays dark in both themes.
+const links = [
+  { label: "LinkedIn", href: profile.linkedin },
+  { label: "Behance", href: profile.behance },
+  ...(profile.resumeUrl ? [{ label: "Resume (PDF)", href: profile.resumeUrl }] : []),
+];
 
-  // Opens the visitor's email app with the message filled in, addressed to you
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const subject = encodeURIComponent(`Portfolio message from ${name || "a visitor"}`);
-    const body = encodeURIComponent(`${message}\n\n${name}${email ? ` (${email})` : ""}`);
-    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
-  };
+export const ContactSection = () => (
+  <section id="contact" aria-labelledby="contact-h" className="w-full bg-[#0a0a0a] text-[#dedad3]">
+    <div className="max-w-7xl mx-auto px-6 pt-24 pb-10 md:pt-28">
+      <p className="inline-flex items-center gap-2.5 text-[15px] text-[#9a9792]">
+        <span className="relative flex w-2 h-2" aria-hidden="true">
+          <span className="absolute inline-flex w-full h-full rounded-full bg-emerald-400 opacity-60 animate-ping motion-reduce:animate-none" />
+          <span className="relative inline-flex w-2 h-2 rounded-full bg-emerald-500" />
+        </span>
+        {profile.availability}
+      </p>
 
-  return (
-    <section id="contact" className="w-full max-w-7xl mx-auto px-6 py-16">
-      <motion.div
-        initial={{ opacity: 0, y: 50 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.1 }}
-        transition={{ duration: 0.8 }}
-        className="glass-panel p-8 md:p-12 rounded-[3rem] border border-foreground/10 relative overflow-hidden"
-      >
-        {/* Background Gradients */}
-        <div className="absolute -top-40 -right-40 w-96 h-96 bg-primary/20 blur-[100px] rounded-full pointer-events-none" />
-        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-cyan-500/10 blur-[100px] rounded-full pointer-events-none" />
+      <h2 id="contact-h" className="section-title mt-6 !max-w-[20ch]">
+        {contact.heading} <span className="text-[#8f8c87]">{contact.headingMuted}</span>
+      </h2>
 
-        <div className="relative z-10 flex flex-col md:flex-row gap-12 md:gap-24">
-          
-          {/* Contact Info */}
-          <div className="flex-1 space-y-8">
-            <div>
-              <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
-                {contact.heading}
-              </h2>
-              <p className="text-muted-foreground">
-                {contact.text}
-              </p>
-            </div>
+      <p className="mt-6 text-lg text-[#9a9792] max-w-[56ch] leading-relaxed">
+        Write to{" "}
+        <a href={`mailto:${profile.email}`} className="inline-block text-[#dedad3] underline decoration-[#dedad3]/30 underline-offset-4 hover:decoration-[#6fc3d8] hover:text-[#6fc3d8] hover:-translate-y-0.5 transition-[color,text-decoration-color,transform] duration-200">
+          {profile.email}
+        </a>{" "}
+        {contact.textAfterEmail}
+      </p>
 
-            <div className="space-y-6">
-              <a href={`mailto:${profile.email}`} className="flex items-center gap-4 text-muted-foreground hover:text-primary transition-colors group">
-                <div className="w-12 h-12 rounded-full glass-panel flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Mail className="w-5 h-5" />
-                </div>
-                <span className="font-medium">{profile.email}</span>
+      <div className="mt-14 pt-8 border-t border-[#2c2b29] flex flex-col-reverse gap-8 md:flex-row md:items-center md:justify-between">
+        <ul className="flex flex-wrap gap-x-8 gap-y-3">
+          {links.map((l) => (
+            <li key={l.label}>
+              <a
+                href={l.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center gap-1.5 font-medium underline decoration-[#dedad3]/30 underline-offset-4 hover:text-[#6fc3d8] hover:decoration-[#6fc3d8] hover:-translate-y-0.5 transition-[color,text-decoration-color,transform] duration-200"
+              >
+                {l.label}
+                <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1" />
               </a>
-              <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 text-muted-foreground hover:text-primary transition-colors group">
-                <div className="w-12 h-12 rounded-full glass-panel flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Linkedin className="w-5 h-5" />
-                </div>
-                <span className="font-medium">LinkedIn</span>
-              </a>
-              <div className="flex items-center gap-4 text-muted-foreground hover:text-primary transition-colors group">
-                <div className="w-12 h-12 rounded-full glass-panel flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <MapPin className="w-5 h-5" />
-                </div>
-                <span className="font-medium">{profile.location}</span>
-              </div>
-            </div>
-          </div>
+            </li>
+          ))}
+        </ul>
 
-          {/* Form */}
-          <div className="flex-1 glass-panel p-8 rounded-[2rem] border border-foreground/10 relative">
-            <form className="space-y-5" onSubmit={handleSubmit}>
-              <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1.5">Your Name</label>
-                <Input 
-                  type="text" 
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="rounded-xl py-3 px-4 bg-foreground/5 border-foreground/10 text-foreground focus-visible:ring-primary placeholder:text-muted-foreground/50"
-                  placeholder="Your name"
-                />
-              </div>
-              
-              <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1.5">Your Email</label>
-                <Input 
-                  type="email" 
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="rounded-xl py-3 px-4 bg-foreground/5 border-foreground/10 text-foreground focus-visible:ring-primary placeholder:text-muted-foreground/50"
-                  placeholder="you@example.com"
-                />
-              </div>
-              
-              <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1.5">Message</label>
-                <Textarea 
-                  rows={4}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  required
-                  className="rounded-xl py-3 px-4 bg-foreground/5 border-foreground/10 text-foreground focus-visible:ring-primary resize-none placeholder:text-muted-foreground/50 min-h-[120px]"
-                  placeholder="What would you like to talk about?"
-                />
-              </div>
+        <a
+          href={`mailto:${profile.email}`}
+          className="group inline-flex items-center justify-center gap-3 h-16 px-9 rounded-full bg-[#256f82] text-white text-lg font-medium transition-[transform,background-color] duration-200 hover:-translate-y-1 hover:bg-[#2d8299] active:translate-y-0 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6fc3d8]"
+        >
+          {contact.cta}
+          <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
+        </a>
+      </div>
 
-              <Button size="lg" className="w-full rounded-xl bg-primary text-primary-foreground font-bold shadow-[0_0_20px_rgba(139,92,246,0.3)] hover:shadow-[0_0_30px_rgba(139,92,246,0.5)] mt-4 h-12">
-                Send message <Send className="w-4 h-4 ml-1" />
-              </Button>
-            </form>
-          </div>
-
-        </div>
-      </motion.div>
-    </section>
-  );
-};
+      <div className="mt-24 pt-6 border-t border-[#2c2b29] flex items-center justify-between gap-6 text-sm text-[#9a9792]">
+        <span>© {new Date().getFullYear()} {profile.name}</span>
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          className="group inline-flex items-center gap-2 h-11 px-5 rounded-full border border-[#dedad3]/25 text-[#dedad3] font-medium hover:bg-[#dedad3] hover:text-[#0a0a0a] hover:border-[#dedad3] active:scale-95 transition-[background-color,color,border-color,transform] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6fc3d8]"
+        >
+          Back to top
+          <ArrowUp className="w-4 h-4 transition-transform duration-200 group-hover:-translate-y-1" />
+        </button>
+      </div>
+    </div>
+  </section>
+);

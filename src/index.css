@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 @custom-variant dark (&:where(.dark, .dark *));
+/* Hover effects on every device: Tailwind normally turns them off when the screen reports touch,
+   which also turned them off on touchscreen laptops used with a mouse */
+@custom-variant hover (&:hover);
 @plugin 'lightswind/plugin';
 @theme {
   --color-primarylw: var(--primarylw);
@@ -13,6 +16,7 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-fg);
   --color-border: var(--border);
+  --color-surface: var(--surface);
 }
 
 @layer base {
@@ -22,30 +26,45 @@
   }
 
   :root {
-    --bg: #f8fafc;
-    --fg: #0f172a;
-    --card: #ffffff;
-    --card-fg: #0f172a;
-    --primary: #8b5cf6;
-    --muted: #f1f5f9;
-    --muted-fg: #64748b;
-    --border: #e2e8f0;
-    --glass-bg: rgba(255, 255, 255, 0.7);
-    --glass-border: rgba(0, 0, 0, 0.1);
+    /* Light theme: warm stone ground, near-black ink, a quiet teal accent */
+    --bg: #dedad3;
+    --surface: #d3cec6; /* the slightly darker band behind alternate sections */
+    --fg: #0a0a0a;
+    --card: #e8e5df;
+    --card-fg: #0a0a0a;
+    --primary: #256f82;
+    --muted: #d3cec6;
+    --muted-fg: #55514c;
+    --border: #bdb7ae;
+    --glass-bg: rgba(232, 229, 223, 0.78);
+    --glass-border: rgba(10, 10, 10, 0.1);
   }
 
   .dark {
     --bg: #0b0b0c;
+    --surface: #151515;
     --fg: #fafafa;
     --card: #16171b;
     --card-fg: #fafafa;
-    --primary: #8b5cf6;
+    --primary: #3f9bb3;
     --muted: #272832;
     --muted-fg: #a1a1aa;
     --border: #272832;
     --glass-bg: rgba(22, 23, 27, 0.6);
     --glass-border: rgba(255, 255, 255, 0.05);
   }
+
+  /* Section headings: one regular weight, tight spacing. A <span class="muted"> inside turns the
+     second sentence grey, e.g. "Visual design. Brand identities, product pages…" */
+  .section-title {
+    font-size: clamp(2.25rem, 4.2vw, 3.5rem);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    max-width: 30ch;
+  }
+  .section-title .muted { color: var(--muted-fg); }
 
   body {
     background-color: var(--color-background);
@@ -76,7 +95,7 @@
   }
 
   ::selection {
-    background-color: rgba(139, 92, 246, 0.3);
+    background-color: rgba(37, 111, 130, 0.25);
   }
 }
 
@@ -117,7 +136,7 @@
 /* Hover spotlight inside the Career, Certifications and Education cards: a gentle sheen
    under the cursor (the thin violet-to-blue outline is drawn separately by MagicCard) */
 :root {
-  --card-spotlight: rgba(139, 92, 246, 0.12);
+  --card-spotlight: rgba(37, 111, 130, 0.1);
 }
 .dark {
   --card-spotlight: rgba(255, 255, 255, 0.07);
@@ -129,4 +148,32 @@
 }
 .dark .see-more-btn:hover {
   color: #09090b;
+}
+
+/* The Lightswind kit's stylesheet paints the page white; this keeps the stone ground (html body wins on specificity) */
+html body {
+  background-color: var(--bg);
+}
+
+/* The hero sits in a dark wrapper (App.tsx), so it looks exactly like the live site's dark page:
+   the same near-black ground with the steel-blue and copper glows. Tailwind's colour names are
+   re-read here, so bg-background, text-foreground and the rest take the dark values inside it. */
+.dark {
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-fg);
+  --color-primary: var(--primary);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-fg);
+  --color-border: var(--border);
+  --color-surface: var(--surface);
+}
+.hero-dark {
+  --primary: #8b5cf6;
+  background:
+    radial-gradient(ellipse 70% 60% at 8% 0%, rgba(78, 98, 140, 0.38) 0%, rgba(78, 98, 140, 0.12) 45%, transparent 75%),
+    radial-gradient(ellipse 65% 60% at 92% 92%, rgba(128, 90, 62, 0.34) 0%, rgba(128, 90, 62, 0.10) 50%, transparent 80%),
+    #0b0b0c;
+  color: var(--fg);
 }

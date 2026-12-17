@@ -57,8 +57,8 @@ export const about = {
   paragraph:
     "I'm a multidisciplinary designer with 3+ years of professional experience, including 2.5 years at McKinsey & Company. I work across three areas: UI/UX design for dashboards and apps, presentation design for executive audiences, and graphic design for brand and marketing work. What connects them is a focus on layout, hierarchy and consistency, and I use AI to speed up research, formatting and creative exploration.",
   stats: [
-    { value: "3+", label: "Years turning complex ideas into clear, usable design" },
-    { value: "150+", label: "Executive decks turning complex data into clear infographics" },
+    { value: "3+", label: "Years of professional design experience" },
+    { value: "150+", label: "Executive decks designed for consulting and corporate leaders" },
     { value: "35+", label: "On-brand assets powering 15 marketing campaigns" },
     { value: "100+", label: "Figma screens designed, including 2 end-to-end case studies" },
   ],
@@ -69,7 +69,7 @@ export const about = {
 // Tool names must match the tools list above, so their logos show.
 export const services = {
   heading: "What I do",
-  intro: "Four disciplines, one goal: making information easy to understand and act on. Select a card to see the details.",
+  intro: "Four disciplines, one goal: making information easy to understand and act on. Open a row to see the skills and tools.",
   items: [
     {
       id: "ui",
@@ -106,7 +106,7 @@ export const services = {
       title: "Presentation Design",
       description: "Story-driven executive decks that turn complex business content into clear decisions.",
       summary:
-        "I turn dense business content into clear, client-ready presentations: 100+ decks at HTC and 20+ a week at McKinsey. That covers structure, data visualisation and brand-compliant templates, often under tight deadlines.",
+        "I turn dense business content into clear, client-ready presentations for consulting and corporate teams. That covers structure, data visualisation and brand-compliant templates, often under tight deadlines.",
       points: [
         "Executive & client-ready decks",
         "Data visualisation & think-cell charts",
@@ -130,6 +130,21 @@ export const services = {
         "AI-assisted image ideation",
       ],
       tools: ["Adobe Photoshop", "Adobe Illustrator", "Adobe Firefly", "Canva"],
+    },
+    {
+      id: "ai",
+      title: "AI in my workflow",
+      description: "AI that speeds up research, formatting and creative exploration across all four.",
+      summary:
+        "I use AI where it saves real time: custom Claude skills for presentation work, GenAI for research synthesis, and Firefly and ChatGPT for visual ideas.",
+      points: [
+        "Claude skill for slide formatting (35% faster)",
+        "Reference images rebuilt as editable slides (66% faster)",
+        "Interview and feedback synthesis with GenAI",
+        "Background and visual ideation",
+        "Multi-source data turned into charts",
+      ],
+      tools: ["Claude", "ChatGPT", "Adobe Firefly"],
     },
   ],
 };
@@ -166,127 +181,128 @@ export const heroCanvas = {
   },
 };
 
-// ── Selected work ───────────────────────────────────────────
-// link: paste a Behance or case-study link; leave "" if there isn't one yet.
-// image: paste an image link; leave "" to show a plain panel until you have one.
-// gallery images: add image links to the list; while it's empty, placeholders show.
+// ── Work: UX case studies, presentation design and visual design ──
+// heading + headingMuted show as one heading: the first part in black, the second in grey.
+// link: the case study or Behance link. image: the cover picture.
 export const projects = {
-  heading: "Selected work",
-  intro: "UI/UX case studies, followed by presentation and visual design work.",
   ux: {
-    heading: "UI/UX Design",
+    heading: "Two UX case studies.",
+    headingMuted: "One for a real sales team, one I started myself.",
     items: [
       {
         title: "Presales dashboard redesign",
-        subtitle: "Redesigning a sales team’s dashboard in real time: One Live View, Faster Entries, Clearer Insights",
+        description:
+          "An internal dashboard for HTC's presales team. I analysed the user interviews, mapped the screen flows and redesigned it in Figma.",
         link: "https://manishr2000.github.io/Sales_Dashboard_Redesign_Casestudy/",
-        status: "",
+        linkLabel: "Read the dashboard case study",
         image: dashboardCover,
+        imageAlt: "The redesigned presales dashboard with weekly request counts and filters",
       },
       {
         title: "PetSync app",
-        subtitle: "A self-initiated, end-to-end case study for a smart-collar pet app",
+        description:
+          "A self-initiated, end-to-end case study for a smart-collar app: health tracking, walks and vaccination reminders.",
         link: "https://manishr2000.github.io/PetSync-UX-Case-Study/",
-        // A small tag under the description; leave "" for none
-        status: "",
+        linkLabel: "Read the PetSync case study",
         image: petsyncCover,
+        imageAlt: "PetSync app screens on a phone beside a map and a vaccination card",
       },
     ],
   },
   presentation: {
-    heading: "Presentation Design",
-    intro: "Executive decks, data visualisation and brand templates.",
+    heading: "Presentation design.",
+    headingMuted: "Executive decks, data stories and brand templates.",
     // Every image in src/assets/presentation is picked up automatically, in file-name order
     // (slides are dealt across the three rows: 1st, 2nd, 3rd, 1st…). To add a slide, drop a file in that folder.
     images: presentationSlides,
-    seeMoreLabel: "See more on Behance",
+    seeMoreLabel: "See more slides on Behance",
     seeMoreUrl: "https://www.behance.net/manish200620",
   },
   visual: {
-    heading: "Visual Design",
-    intro: "Posters, social media and event collateral.",
-    // Each design: a card image, the full design (opens on click), a title, a category and a one-line description. Strongest first.
-    // The gallery always shows 7 cards; any spare cards show a "Coming Soon" design.
+    heading: "Visual design.",
+    headingMuted: "Brand identities, product pages, posters and social carousels.",
+    // Layout: the first design is the large one on the left, the next two stack on the right,
+    // and the rest sit in a row underneath. url = the card picture, full = the whole design that opens on click.
     items: [
       {
         url: brumoCoffee,
         full: brumoCoffeeFull,
-        title: "Brumo Coffee Brand Identity",
-        category: "Brand Identity",
-        description: "A warm café identity system: logo suite, colour palette, typography, plus packaging, merch and signage mockups.",
-      },
-      {
-        url: loopfiRouter,
-        full: loopfiRouterFull,
-        title: "LoopFi Router Product Page",
-        category: "Product Landing Page",
-        description: "A long-scroll product page that turns speed, security and coverage specs into quick, scannable feature blocks.",
+        title: "Brumo Coffee identity",
+        description: "Logo suite, colour, type, packaging, merch and signage for a small cafe.",
+        alt: "Brumo Coffee cup sleeve, coffee bag, tote bag and shop sign",
       },
       {
         url: tharCarousel,
         full: tharCarouselFull,
-        title: "Mahindra Thar Instagram Carousel",
-        category: "Social Media Carousel",
-        description: "A swipeable carousel that tells the Thar story slide by slide: bold launch cover, awards, safety tech and engine specs.",
+        title: "Mahindra Thar carousel",
+        description: "Launch cover, awards, safety and engine specs, one slide each.",
+        alt: "Instagram carousel slides for the Mahindra Thar",
+      },
+      {
+        url: loopfiRouter,
+        full: loopfiRouterFull,
+        title: "LoopFi router page",
+        description: "Speed, security and coverage specs as short, scannable blocks.",
+        alt: "Product page for the LoopFi router",
       },
       {
         url: cavinsCoconutWater,
         full: cavinsCoconutWaterFull,
-        title: "Cavin's Coconut Water Poster",
-        category: "Creative Ad Poster",
-        description: "A surreal ad concept where a coconut pours an oasis into the desert, selling refreshment in a single image.",
+        title: "Cavin's coconut water poster",
+        description: "A coconut pours an oasis into the desert: refreshment in one picture.",
+        alt: "Ad poster of a coconut pouring water into a desert",
       },
       {
         url: logofolio,
         full: logofolioFull,
-        title: "Logofolio: 8 Brand Marks",
-        category: "Logo Design",
-        description: "Eight logos across security, travel, logistics, retail and tech, each built on a simple, memorable mark.",
+        title: "Logofolio",
+        description: "Eight logos for security, travel, logistics, retail and tech brands.",
+        alt: "Eight logo designs for brands in security, travel, logistics, retail and tech",
       },
       {
         url: teaMan,
         full: teaManFull,
-        title: "Tea Man Chai Offer Poster",
-        category: "Promotional Poster",
-        description: "An appetising offer poster for a Chennai tea stall, built around one clear price: tea and biscuit for Rs 15.",
+        title: "Tea Man offer poster",
+        description: "A Chennai tea stall's offer built around one price: tea and biscuit for Rs 15.",
+        alt: "Poster of a glass of tea with biscuits for a tea stall",
       },
-    ] as { url: string; full: string; title: string; category: string; description: string }[],
+    ],
     seeMoreLabel: "See more on Behance",
     seeMoreUrl: "https://www.behance.net/manish200620",
   },
-
 };
 
+// ── Career: jobs and education on the left, certificates on the right, awards underneath ──
 export const career = {
-  heading: "Career",
-  intro: "From Executive Presentation Design to UI/UX",
+  heading: "Career.",
+  headingMuted: "From executive presentations to UI/UX.",
   roles: [
     {
-      years: "Feb 2026 – Present",
+      years: "Feb 2026 to now",
       title: "Associate Designer",
       company: "HTC Global Services",
       description:
-        "Working on the UX redesign of an internal presales dashboard: analysing user interviews, creating screen flows and wireframes in Figma, and improving navigation and data-entry workflows. Designing executive decks, posters, social media assets and event collateral, and built a custom Claude skill that cut presentation formatting time by 35%.",
+        "UX redesign of the internal presales dashboard: interview analysis, flows and wireframes in Figma. Also decks, posters, social and event material.",
     },
     {
-      years: "Jun 2024 – Feb 2026",
+      years: "Jun 2024 to Feb 2026",
       title: "Business Presentation Specialist",
       company: "McKinsey & Company",
       description:
-        "Partnered with consultants and senior stakeholders to deliver 20+ client-ready executive decks a week in PowerPoint and Google Slides. Turned dense slides into clear stories with infographics and data visualisation, built custom templates to client brand guidelines, and managed projects end\u00a0to\u00a0end.",
+        "More than 20 client-ready decks a week with consultants and senior stakeholders, custom templates to client brand rules.",
     },
     {
-      years: "Oct 2023 – Jun 2024",
+      years: "Oct 2023 to Jun 2024",
       title: "Junior Business Presentation Specialist",
       company: "McKinsey & Company",
       description:
-        "Formatted and aligned PowerPoint slides for polished, consistent presentations. Developed brand-compliant slide templates, converted Excel data into think-cell charts, and transformed Word documents into clear, visual slides, all under tight deadlines.",
+        "Brand-compliant templates, Excel data into think-cell charts and Word documents into clear slides, on tight deadlines.",
     },
   ],
 };
 
 export const certifications = {
-  heading: "Certifications",
+  heading: "Certificates",
   items: [
     "Google UX Design Professional Certificate",
     "Professional Figma UI/UX Design Specialization",
@@ -299,88 +315,30 @@ export const certifications = {
 export const education = {
   heading: "Education",
   degree: {
-    title: "Integrated M.Tech – Advanced Manufacturing",
+    title: "Integrated M.Tech, Advanced Manufacturing",
     school: "SASTRA Deemed University",
-    years: "2017 – 2022",
+    years: "2017 to 2022",
   },
 };
 
-// ── Skills tabs ──────────────────────────────────────────
-// Each tab: a label, a one-line summary, skills (name + one-line detail) and tools.
-// Tool names must match the names in the tools list above, so their logos show.
-export const skills = {
-  heading: "Skills",
-  tabs: [
-    {
-      id: "ui",
-      label: "User Interface",
-      summary: "Clear, consistent interfaces, from first wireframe to final screen.",
-      items: [
-        { name: "UI design & screen recreation", detail: "Recreating interface screens in Figma from reference images, matched to client requirements." },
-        { name: "Interface layout & visual hierarchy", detail: "Layouts that guide the eye to what matters first and stay consistent across screens." },
-        { name: "Wireframing & user flows", detail: "Turning business requirements into screen flows and structured wireframes." },
-        { name: "Interactive prototyping", detail: "Clickable prototypes to test ideas and iterate before anything is built." },
-        { name: "Dashboard design", detail: "Improving navigation and data-entry workflows for an internal presales dashboard." },
-      ],
-      tools: ["Figma", "Framer", "Miro"],
-    },
-    {
-      id: "research",
-      label: "User Research",
-      summary: "Understanding users first, so the design answers real problems.",
-      items: [
-        { name: "User interview analysis", detail: "Analysing interview insights to find pain points and clarify what users need." },
-        { name: "Feedback synthesis", detail: "Organising scattered feedback into clear themes and priorities." },
-        { name: "Requirements definition", detail: "Translating research findings into requirements the design can answer." },
-        { name: "Iterating from feedback", detail: "Folding user feedback back into design explorations." },
-      ],
-      tools: ["Miro", "Notion", "Claude", "ChatGPT"],
-    },
-    {
-      id: "visual",
-      label: "Visual Design",
-      summary: "Presentations, data and brand visuals that communicate at a glance.",
-      items: [
-        { name: "Executive presentation design", detail: "100+ decks at HTC and 20+ a week at McKinsey, built on clear information hierarchy." },
-        { name: "Data visualisation & charts", detail: "Excel data turned into clear think-cell charts and visual summaries." },
-        { name: "Posters, social & event collateral", detail: "35+ branded assets across marketing campaigns and internal events." },
-        { name: "Brand identity, typography & layout", detail: "Consistent type, colour and layout across every deliverable." },
-        { name: "Templates & business documents", detail: "Brand-compliant PowerPoint and Word templates, and 20+ RFP/RFI documents redesigned." },
-      ],
-      tools: ["Microsoft PowerPoint", "Google Slides", "think-cell", "Adobe Photoshop", "Adobe Illustrator", "Canva", "Microsoft Word"],
-    },
-    {
-      id: "ai",
-      label: "AI",
-      summary: "Using AI to speed up research, formatting and creative exploration.",
-      items: [
-        { name: "Formatting", detail: "Built a custom Claude skill that handles first-level presentation formatting, cutting formatting time by 35%." },
-        { name: "Creation", detail: "Recreate reference images as editable PowerPoint elements with a Claude skill, cutting digitisation time by 66%." },
-        { name: "Ideation", detail: "Explore background images and visual ideas with Adobe Firefly and ChatGPT." },
-        { name: "UI/UX research", detail: "Synthesise user interview notes and feedback with GenAI to organise findings and requirements." },
-        { name: "Data", detail: "Turn large, multi-source datasets into clear charts and visual summaries." },
-      ],
-      tools: ["Claude", "ChatGPT", "Adobe Firefly"],
-    },
-  ],
-};
-
+// ── Recognition ──────────────────────────────────────────
 export const recognition = {
-  heading: "Recognition",
-  intro: "Awards received at McKinsey & Company",
+  heading: "Awards at McKinsey",
   awards: [
-    { count: "7×", name: "User Experience Amplifier", description: "For delivering high-quality work under critical deadlines" },
-    { count: "6×", name: "Spotlight Award", description: "For outstanding user feedback and stakeholder engagement" },
-    { count: "4×", name: "Impeccable Award", description: "For exceptional user satisfaction and presentation quality" },
+    { count: "7×", name: "User Experience Amplifier", description: "High-quality work under critical deadlines" },
+    { count: "6×", name: "Spotlight Award", description: "User feedback and stakeholder engagement" },
+    { count: "4×", name: "Impeccable Award", description: "User satisfaction and presentation quality" },
   ],
 };
 
+
+// ── Contact: the dark band at the end of the page ──
+// The small line above the heading is profile.availability.
 export const contact = {
-  heading: "Let's connect",
-  text: "Have a role, a project or a question? Send me a message and I'll get back to you.",
+  heading: "Let's work together.",
+  headingMuted: "UI/UX, presentation and visual design.",
+  // The email address is added after "Write to"
+  textAfterEmail: "with the role or the project, and a link to the job post if there is one.",
+  cta: "Get in touch",
 };
 
-export const footer = {
-  tagline: "Designing for clarity",
-  rotatingWords: ["Visual Designer", "Graphic Designer", "Presentation Designer", "UI/UX Designer", "UX Researcher", "Manish R"],
-};

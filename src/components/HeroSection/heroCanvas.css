@@ -56,8 +56,6 @@
 .hc-stack-label { position: absolute; top: -21px; left: -1px; font-size: 11px; font-weight: 600; color: #c4b5fd; white-space: nowrap; }
 .hc-stack-r .hc-stack-label { left: auto; right: -1px; }
 .hc-stack.is-picked .hc-stack-label { color: #93c5fd; }
-:root:not(.dark) .hc-stack-label { color: #7c3aed; }
-:root:not(.dark) .hc-stack.is-picked .hc-stack-label { color: #2563eb; }
 .hc-hug { display: none; position: absolute; left: 50%; bottom: -24px; transform: translateX(-50%); background: var(--hc-sel); color: #fff; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
 .hc-stack.is-picked .hc-hug { display: block; }
 .hc-item { display: flex; align-items: center; gap: 8px; font-size: 13px; white-space: nowrap; color: var(--fg); }

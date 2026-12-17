@@ -60,7 +60,7 @@ export const HeroSection = () => {
               {[[0, 0], [50, 0], [100, 0], [0, 50], [100, 50], [0, 100], [50, 100], [100, 100]].map(([x, y]) => (
                 <i key={`${x}-${y}`} style={{ left: `${x}%`, top: `${y}%` }} />
               ))}
-              <span>Heading · Geist Bold</span>
+              <span>Heading · Albert Sans Bold</span>
             </span>
             {/* "Hi, I'm" and the name share one line at the same size */}
             <h1 className="flex flex-wrap items-center justify-center md:justify-start gap-x-[0.25em] font-bold tracking-tight leading-none text-[clamp(2.5rem,4.6vw,4.25rem)]">
@@ -104,13 +104,15 @@ export const HeroSection = () => {
             {/* PORTFOLIO FIX: the lift happens inside a wrapper that stays still. Lifting the button itself moved it
                 out from under a cursor resting on its bottom edge, so it flickered up and down. */}
             <span className="group inline-flex">
-            <Button size="lg" onClick={() => document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" })} className="rounded-full px-7 h-12 bg-primary text-primary-foreground font-semibold flex items-center gap-2 hover:bg-primary/90 transition-all shadow-[0_0_20px_rgba(139,92,246,0.3)] group-hover:shadow-[0_0_30px_rgba(139,92,246,0.5)] group-hover:-translate-y-1">
+            {/* View Work and Resume share one shape, size, type and motion; only the fill and outline differ
+                (View Work: solid white; Resume: clear with a white outline) */}
+            <Button size="lg" onClick={() => document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" })} className="rounded-full px-7 h-12 border !border-white bg-white text-[#0a0a0a] font-semibold flex items-center gap-2 hover:bg-white/90 shadow-none transition-all group-hover:-translate-y-1 active:scale-[0.97]">
               View Work <ArrowRight className="w-4 h-4" />
             </Button>
             </span>
             {profile.resumeUrl && (
               <span className="group inline-flex">
-              <Button size="lg" variant="outline" onClick={() => window.open(profile.resumeUrl, "_blank", "noopener")} className="rounded-full px-7 h-12 glass-panel text-foreground font-semibold flex items-center gap-2 hover:bg-foreground/10 transition-all group-hover:-translate-y-1 border-foreground/10">
+              <Button size="lg" onClick={() => window.open(profile.resumeUrl, "_blank", "noopener")} className="rounded-full px-7 h-12 border !border-white/60 bg-transparent text-white font-semibold flex items-center gap-2 hover:bg-white/10 hover:!border-white shadow-none transition-all group-hover:-translate-y-1 active:scale-[0.97]">
                 Resume <Download className="w-4 h-4" />
               </Button>
               </span>
@@ -128,7 +130,7 @@ export const HeroSection = () => {
               <Linkedin className="w-5 h-5" />
             </a>
             <a href={profile.behance} target="_blank" rel="noopener noreferrer" aria-label="Behance" className="text-muted-foreground hover:text-foreground transition-colors *:transition-transform *:duration-200 hover:*:-translate-y-1 w-5 h-5 flex items-center justify-center">
-              <BehanceIcon />
+              <BehanceIcon className="text-[1.2rem] tracking-[-0.05em]" />
             </a>
             <a href={`mailto:${profile.email}`} aria-label="Email" className="text-muted-foreground hover:text-foreground transition-colors *:transition-transform *:duration-200 hover:*:-translate-y-1">
               <Mail className="w-5 h-5" />

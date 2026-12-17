@@ -1,115 +1,73 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { useLenis } from "lenis/react";
-import { ArrowUpRight, ExternalLink, Presentation, ImageIcon, X } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Maximize2, Presentation, ImageIcon, X } from "lucide-react";
 import { projects } from "../../content";
 import { BehanceIcon } from "../icons/BehanceIcon";
 import { ThreeDScrollTriggerContainer, ThreeDScrollTriggerRow } from "../lightswind/3d-scroll-trigger";
-import ThreeDHoverGallery from "../lightswind/hover-gallery-3d";
 import ThreeDPerspectiveCard from "../lightswind/3d-perspective-card";
 
-
-const reveal = (delay = 0) => ({
-  initial: { opacity: 0, y: 30 },
-  whileInView: { opacity: 1, y: 0 },
-  transition: { delay, duration: 0.6 },
-  viewport: { once: true, amount: 0.1 },
-});
-
-const SubHeading = ({ title, intro }: { title: string; intro?: string }) => (
-  <motion.div {...reveal()} className="mb-8">
-    <h3 className="text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">{title}</h3>
-    {intro && <p className="text-muted-foreground mt-2">{intro}</p>}
-  </motion.div>
+// One heading style for every work section: the first sentence in black, the second in grey.
+// An optional button (e.g. "See more on Behance") sits to the right of the heading on wide screens.
+const SectionHeading = ({ id, text, muted, action, narrow }: { id: string; text: string; muted: string; action?: React.ReactNode; narrow?: boolean }) => (
+  <div className="mb-12 flex flex-col gap-6 md:flex-row md:items-center md:justify-between md:gap-12">
+    {/* narrow: wraps the heading onto three lines, so it keeps clear of the button */}
+    <h2 id={id} className={`section-title ${narrow ? "md:!max-w-[23ch]" : ""}`}>
+      {text} <span className="muted">{muted}</span>
+    </h2>
+    {action && <div className="shrink-0">{action}</div>}
+  </div>
 );
 
-/* ── UI/UX case studies: Lightswind 3D Perspective Card ── */
-// Indigo stand-in image until a real cover is added
-const CASE_STUDY_PLACEHOLDER = `data:image/svg+xml;utf8,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset=".5" stop-color="#312e81"/><stop offset="1" stop-color="#0b0a1f"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/></svg>`
-)}`;
+/* ── UX case studies: the tilt card (Lightswind 3D Perspective Card). The whole card links to the case study;
+   the text and the link sit inside the image, over a dark gradient. ── */
+type CaseStudy = (typeof projects.ux.items)[number];
 
-const CaseStudyCard = ({ item, index }: { item: (typeof projects.ux.items)[number]; index: number }) => {
-  const hasLink = Boolean(item.link);
-  const content = (
-    <div className="absolute inset-0 flex flex-col justify-end p-7 md:p-8 bg-gradient-to-t from-black/90 via-black/40 to-transparent text-left">
-      {/* External link badge: tells visitors this opens in a new tab */}
-      {hasLink && (
-        <span className="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/15 backdrop-blur-md border border-white/30 flex items-center justify-center text-white transition-colors group-hover/case:bg-white group-hover/case:text-black">
-          <ArrowUpRight className="w-5 h-5" />
-        </span>
-      )}
-      {/* Text sizes are 2px larger than the original layout for legibility */}
-      <span className="self-start mb-3 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white text-sm font-semibold">
-        Case study
-      </span>
-      <h4 className="text-[26px] md:text-[32px] leading-tight font-extrabold text-white mb-2 tracking-tight">{item.title}</h4>
-      <p className="text-base md:text-lg font-medium text-white/80">{item.subtitle}</p>
-      {/* Status tag, e.g. "Coming Soon" for a case study that isn't published yet */}
-      {item.status && (
-        <span className="mt-4 self-start inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/40 text-amber-200 text-sm font-semibold backdrop-blur-sm">
-          <span className="relative flex w-2 h-2" aria-hidden="true">
-            <span className="absolute inline-flex w-full h-full rounded-full bg-amber-300 opacity-60 animate-ping motion-reduce:animate-none" />
-            <span className="relative inline-flex w-2 h-2 rounded-full bg-amber-300" />
-          </span>
-          {item.status}
-        </span>
-      )}
-      {hasLink && (
-        <span className="mt-4 inline-flex items-center gap-1.5 text-base font-semibold text-white">
-          View live project <ExternalLink className="w-4 h-4" />
-        </span>
-      )}
-    </div>
-  );
-
-  return (
-    <motion.div {...reveal(index * 0.1)}>
-      <ThreeDPerspectiveCard
-        image={item.image || CASE_STUDY_PLACEHOLDER}
-        width="100%"
-        height="420px"
-        // A real cover shows whole, slightly enlarged so the subtle pan has room; the placeholder keeps the demo zoom
-        backgroundSize={item.image ? "auto 112%" : "450%"}
-        // No padding above, so the gap under the heading matches the other sub-sections; a little room below and at the sides for the tilt
-        containerStyle={{ padding: "0 8px 16px", minHeight: 0 }}
-      >
-        {hasLink ? (
-          <a
-            href={item.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${item.title}: view live project (opens in a new tab)`}
-            className="group/case absolute inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white rounded-[10px]"
-          >
-            {content}
-          </a>
-        ) : (
-          content
-        )}
-      </ThreeDPerspectiveCard>
-    </motion.div>
-  );
-};
-
-const SeeMoreButton = ({ label, url }: { label: string; url: string }) => (
-  <div className="mt-8 flex justify-center">
+const CaseStudy = ({ item }: { item: CaseStudy }) => (
+  <ThreeDPerspectiveCard
+    image={item.image}
+    width="100%"
+    height="440px"
+    // The cover shows whole, slightly enlarged so the subtle pan has room
+    backgroundSize="auto 112%"
+    containerStyle={{ padding: "0 0 16px", minHeight: 0 }}
+  >
     <a
-      href={url}
+      href={item.link}
       target="_blank"
       rel="noopener noreferrer"
-      // Fill sweep on hover: the text colour (white in dark mode, near-black in light) sweeps in from the left and the label flips to the opposite colour
-      className="group relative isolate overflow-hidden inline-flex items-center gap-2.5 rounded-full px-6 h-12 border border-foreground/15 glass-panel text-foreground font-semibold see-more-btn hover:border-foreground transition-[color,border-color] duration-300"
+      aria-label={`${item.title}: ${item.linkLabel} (opens in a new tab)`}
+      className="group/case absolute inset-0 flex flex-col justify-end p-7 md:p-8 text-left bg-gradient-to-t from-black/90 via-black/40 to-transparent rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
     >
-      <span
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 rounded-[inherit] bg-foreground origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-      />
+      <span className="self-start mb-3 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white text-sm font-semibold">Case study</span>
+      <h3 className="text-[26px] md:text-[32px] leading-tight font-semibold text-white mb-2 tracking-tight">{item.title}</h3>
+      <p className="text-base md:text-lg text-white/80 max-w-[48ch]">{item.description}</p>
+      <span className="mt-5 self-start inline-flex items-center gap-1.5 font-medium text-white underline decoration-white/40 underline-offset-4 group-hover/case:decoration-white">
+        {item.linkLabel}
+        <ArrowUpRight className="w-4 h-4 transition-transform group-hover/case:translate-x-0.5 group-hover/case:-translate-y-0.5" />
+      </span>
+    </a>
+  </ThreeDPerspectiveCard>
+);
+
+// "See more on Behance": a solid near-black CTA pill. On hover a teal fill sweeps in from the left (the same
+// sweep as the live site's button) and the arrow moves up and right; on click the button presses in.
+const SeeMoreButton = ({ label, url }: { label: string; url: string }) => (
+  <a
+    href={url}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="group relative overflow-hidden inline-flex items-center gap-2.5 rounded-full px-6 h-12 bg-[#0a0a0a] text-white font-semibold shadow-md hover:shadow-lg active:scale-[0.97] transition-[transform,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a]"
+  >
+    <span
+      aria-hidden="true"
+      className="absolute inset-0 z-0 rounded-[inherit] bg-[#256f82] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+    />
+    <span className="relative z-10 inline-flex items-center gap-2.5">
       <BehanceIcon /> {label}
       <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-[3px] group-hover:-translate-y-[3px]" />
-    </a>
-  </div>
+    </span>
+  </a>
 );
 
 /* ── Presentation: two scroll-reactive rows (Lightswind 3D Scroll Trigger) ── */
@@ -131,7 +89,7 @@ const SlideCard = ({ src, n }: { src: string; n: number }) => (
   </div>
 );
 
-const PresentationScroller = ({ images, seeMoreLabel, seeMoreUrl }: { images: string[]; seeMoreLabel: string; seeMoreUrl: string }) => {
+const PresentationScroller = ({ images }: { images: string[] }) => {
   const all = images.length ? images : Array.from({ length: SLIDE_PLACEHOLDERS }, () => "");
   // Deal the slides across three rows (1st, 2nd, 3rd, 1st, ...) so each row gets a mix.
   // With only a few images, every row shows all of them so no row looks empty.
@@ -142,7 +100,7 @@ const PresentationScroller = ({ images, seeMoreLabel, seeMoreUrl }: { images: st
   );
 
   return (
-    <motion.div {...reveal(0.1)}>
+    <motion.div>
       {/* Lightswind demo layout, slowed from baseVelocity 6 to 4 at Manish's request; directions 1 / -1 / 1, row padding py-2 / py-2 / py-4 */}
       <ThreeDScrollTriggerContainer className="w-full">
         <ThreeDScrollTriggerRow baseVelocity={4} direction={1} className="py-2">
@@ -155,104 +113,94 @@ const PresentationScroller = ({ images, seeMoreLabel, seeMoreUrl }: { images: st
           {rows[2].map((slide) => <SlideCard key={slide.n} src={slide.src} n={slide.n} />)}
         </ThreeDScrollTriggerRow>
       </ThreeDScrollTriggerContainer>
-      <SeeMoreButton label={seeMoreLabel} url={seeMoreUrl} />
     </motion.div>
   );
 };
 
-/* ── Visual design: Lightswind 3D Hover Gallery (used with its demo defaults) ── */
-type VisualItem = { url: string; full?: string; title: string; category: string; description: string };
-// The gallery always shows this many cards; spare cards get the "Coming Soon" design below
-const GALLERY_CARDS = 7;
+/* ── Visual design: one large piece, two stacked beside it, the rest in a row below.
+   Hovering a picture zooms it slightly and shows an expand button; clicking opens the whole design. ── */
+type VisualItem = (typeof projects.visual.items)[number];
 
-// "Work in progress" card: dark indigo panel, faint construction stripes, a dashed frame,
-// and a centred badge that stays visible even while the card is folded narrow
-const COMING_SOON_IMAGE = `data:image/svg+xml;utf8,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500">
-    <defs>
-      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e1b4b"/><stop offset="1" stop-color="#09090b"/></linearGradient>
-      <pattern id="st" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="28" fill="#818cf8" opacity=".07"/></pattern>
-      <radialGradient id="glow" cx=".5" cy=".42" r=".4"><stop offset="0" stop-color="#6366f1" stop-opacity=".45"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></radialGradient>
-    </defs>
-    <rect width="600" height="500" fill="url(#bg)"/>
-    <rect width="600" height="500" fill="url(#st)"/>
-    <rect width="600" height="500" fill="url(#glow)"/>
-    <rect x="18" y="18" width="564" height="464" rx="14" fill="none" stroke="#a5b4fc" stroke-opacity=".35" stroke-width="2" stroke-dasharray="10 9"/>
-    <g transform="translate(300 200)" fill="none" stroke="#c7d2fe" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-      <circle r="38" stroke-opacity=".5" stroke-dasharray="4 7"/>
-      <path d="M-13 -18h26M-13 18h26M-10 -18c0 12 20 12 20 24M10 -18c0 12 -20 12 -20 24M-10 18c0 -8 20 -8 20 0" transform="translate(0 0)"/>
-    </g>
-    <g font-family="ui-sans-serif, system-ui, sans-serif" text-anchor="middle">
-      <rect x="244" y="258" width="112" height="26" rx="13" fill="#6366f1" fill-opacity=".25" stroke="#a5b4fc" stroke-opacity=".5"/>
-      <text x="300" y="276" font-size="11" font-weight="800" letter-spacing="2.5" fill="#e0e7ff">IN PROGRESS</text>
-    </g>
-  </svg>`
-)}`;
+// Visual design pieces use the same tilt card as the case studies. A dark gradient along the bottom with
+// "View full design" and an expand icon is always visible, so the picture reads as something to open;
+// on hover the card tilts, the light moves with the mouse and the icon turns teal.
+// The text block has a fixed minimum height (textMin), so pictures side by side start and end on the same line,
+// and the picture sits flush with the text's left edge (no side padding).
+const VisualCard = ({ item, height, textMin, onOpen }: { item: VisualItem; height: string; textMin: string; onOpen: () => void }) => (
+  <article>
+    <div className={`mb-5 ${textMin}`}>
+      <h3 className="text-lg font-medium leading-7">{item.title}</h3>
+      <p className="mt-2 text-[#3b3834] leading-relaxed max-w-[52ch]">{item.description}</p>
+    </div>
+    <ThreeDPerspectiveCard image={item.url} width="100%" height={height} backgroundSize="cover" containerStyle={{ padding: "0 0 16px", minHeight: 0 }}>
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={`View the full design: ${item.title}`}
+        className="group/v absolute inset-0 cursor-zoom-in rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      >
+        <span className="sr-only">{item.alt}</span>
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/75 via-black/30 to-transparent transition-[height] duration-300 group-hover/v:h-36" />
+        <span aria-hidden="true" className="absolute left-5 bottom-5 inline-flex items-center gap-2 text-white text-sm font-medium">
+          View full design
+        </span>
+        <span aria-hidden="true" className="absolute right-4 bottom-4 grid place-items-center w-11 h-11 rounded-full bg-white/90 text-[#0a0a0a] shadow-md transition-[transform,background-color,color] duration-300 group-hover/v:scale-110 group-hover/v:bg-[#256f82] group-hover/v:text-white group-focus-visible/v:bg-[#256f82] group-focus-visible/v:text-white">
+          <Maximize2 className="w-[18px] h-[18px]" strokeWidth={1.8} />
+        </span>
+      </button>
+    </ThreeDPerspectiveCard>
+  </article>
+);
 
-const comingSoon = {
-  url: COMING_SOON_IMAGE,
-  glow: "rgba(99,102,241,0.35)",
-  title: "Coming Soon",
-  category: "Work in Progress",
-  description: "New visual work is on the way. In the meantime, see more of my designs on Behance.",
-};
-
-// Glow colours for real designs, cycling through the gallery's own palette
-const GLOWS = ["rgba(236,72,153,0.35)", "rgba(6,182,212,0.35)", "rgba(139,92,246,0.35)", "rgba(245,158,11,0.35)", "rgba(239,68,68,0.35)", "rgba(16,185,129,0.35)", "rgba(168,85,247,0.35)"];
-
-/* Full-design viewer: opens the whole, uncropped design. Tall designs scroll inside the viewer. */
-const DesignViewer = ({ item, onClose }: { item: VisualItem | null; onClose: () => void }) => {
-  const lenis = useLenis();
+/* Full-design viewer: the whole design on a dark screen, with previous, next and close.
+   Arrow keys step through the designs; Escape closes. Tall designs scroll inside the viewer. */
+const DesignViewer = ({ items, index, onStep, onClose }: { items: VisualItem[]; index: number | null; onStep: (d: number) => void; onClose: () => void }) => {
+  const item = index === null ? null : items[index];
   useEffect(() => {
     if (!item) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowRight") onStep(1);
+      if (e.key === "ArrowLeft") onStep(-1);
+    };
     window.addEventListener("keydown", onKey);
-    lenis?.stop(); // hold the page still while the viewer is open
-    return () => { window.removeEventListener("keydown", onKey); lenis?.start(); };
-  }, [item, lenis, onClose]);
+    document.body.style.overflow = "hidden"; // hold the page still while open
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+  }, [item, onClose, onStep]);
 
+  const btn = "w-11 h-11 rounded-full border border-white/25 text-white grid place-items-center hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white";
   return createPortal(
     <AnimatePresence>
-      {item?.full && (
+      {item && (
         <motion.div
-          key={item.full}
           role="dialog"
           aria-modal="true"
           aria-label={item.title}
-          className="fixed inset-0 z-[1000] bg-black/85 backdrop-blur-sm"
+          className="fixed inset-0 z-[1000] bg-[#0a0a0a] text-white grid grid-rows-[auto_minmax(0,1fr)]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.25 }}
-          onClick={onClose}
+          transition={{ duration: 0.2 }}
         >
-          {/* z-[1000] sits above the floating dock (z-[999]). data-lenis-prevent lets this box scroll on its own while the page stays put */}
-          <div data-lenis-prevent className="absolute inset-0 overflow-y-auto overscroll-contain">
-            <div className="min-h-full flex flex-col items-center justify-center gap-4 px-4 py-16 md:px-10">
-              <motion.img
-                src={item.full}
-                alt={item.title}
-                onClick={(e) => e.stopPropagation()}
-                initial={{ opacity: 0, y: 20, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 10, scale: 0.98 }}
-                transition={{ type: "spring", stiffness: 260, damping: 28 }}
-                className="block w-auto h-auto max-w-full md:max-w-[min(100%,1100px)] rounded-xl shadow-2xl cursor-default"
-              />
-              <div className="text-center text-white" onClick={(e) => e.stopPropagation()}>
-                <p className="text-[11px] font-bold tracking-widest uppercase text-primarylw-2">{item.category}</p>
-                <p className="text-lg font-semibold">{item.title}</p>
-              </div>
+          <div className="flex items-center justify-between gap-4 pl-6 pr-4 py-3">
+            <p className="font-medium">{item.title}</p>
+            <div className="flex gap-2">
+              <button type="button" aria-label="Previous design" onClick={() => onStep(-1)} className={btn}><ChevronLeft className="w-5 h-5" /></button>
+              <button type="button" aria-label="Next design" onClick={() => onStep(1)} className={btn}><ChevronRight className="w-5 h-5" /></button>
+              <button type="button" aria-label="Close" onClick={onClose} autoFocus className={btn}><X className="w-5 h-5" /></button>
             </div>
           </div>
-          <button
-            type="button"
-            aria-label="Close"
-            onClick={onClose}
-            className="absolute top-4 right-4 md:top-6 md:right-6 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center hover:rotate-90 transition-all duration-300"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="overflow-y-auto overscroll-contain px-4 pb-6" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+            <motion.img
+              key={item.full}
+              src={item.full}
+              alt={item.alt}
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className="block mx-auto w-auto h-auto max-w-full md:max-w-[min(100%,1100px)] rounded-lg"
+            />
+          </div>
         </motion.div>
       )}
     </AnimatePresence>,
@@ -260,73 +208,73 @@ const DesignViewer = ({ item, onClose }: { item: VisualItem | null; onClose: () 
   );
 };
 
-const VisualHoverGallery = ({ items, seeMoreLabel, seeMoreUrl }: { items: VisualItem[]; seeMoreLabel: string; seeMoreUrl: string }) => {
-  const galleryItems = [
-    ...items.map((item, i) => ({ ...item, glow: GLOWS[i % GLOWS.length], expandable: Boolean(item.full) })),
-    ...Array.from({ length: Math.max(0, GALLERY_CARDS - items.length) }, () => comingSoon),
-  ];
-  const [viewing, setViewing] = useState<VisualItem | null>(null);
-  const closeViewer = useCallback(() => setViewing(null), []);
-  // Mouse and keyboard: a click opens the design straight away (hover has already expanded the card).
-  // Touch: the first tap expands the card as before, a second tap on the same card opens the design.
-  const pointerType = useRef("mouse");
-  const lastTapped = useRef<number | null>(null);
-  const openDesign = (index: number, item: VisualItem) => {
-    if (!item.full) return; // "Coming Soon" cards don't open
-    if (pointerType.current === "touch" && lastTapped.current !== index) {
-      lastTapped.current = index;
-      return;
-    }
-    lastTapped.current = null;
-    setViewing(item);
-  };
+const VisualGrid = () => {
+  const items = projects.visual.items;
+  const [open, setOpen] = useState<number | null>(null);
+  const close = useCallback(() => setOpen(null), []);
+  const step = useCallback((d: number) => setOpen((i) => (i === null ? i : (i + d + items.length) % items.length)), [items.length]);
+  const [lead, ...rest] = items;
+  const side = rest.slice(0, 2);
+  const row = rest.slice(2);
 
   return (
-    <motion.div {...reveal(0.1)} className="-mt-4" onPointerDownCapture={(e) => { pointerType.current = e.pointerType; }} onKeyDownCapture={() => { pointerType.current = "keyboard"; }}>
-      {/* -mt-4 offsets the gallery's own 16px top padding, so the gap under the heading matches the other sub-sections */}
-      <ThreeDHoverGallery items={galleryItems} onImageClick={openDesign} />
-      <SeeMoreButton label={seeMoreLabel} url={seeMoreUrl} />
-      <DesignViewer item={viewing} onClose={closeViewer} />
-    </motion.div>
+    <>
+      {/* Wide screens: the lead picture's height is set so its bottom lines up with the second side picture:
+          2 side cards (88px text + 20px gap + 250px picture + 16px) + 48px between them, minus the lead's own text */}
+      <div className="grid gap-x-8 gap-y-12 lg:grid-cols-2 [--lead-h:clamp(240px,60vw,520px)] lg:[--lead-h:672px]">
+        <VisualCard item={lead} height="var(--lead-h)" textMin="lg:min-h-[88px]" onOpen={() => setOpen(0)} />
+        <div className="grid gap-12 content-start">
+          {side.map((item, i) => (
+            <VisualCard key={item.title} item={item} height="250px" textMin="lg:min-h-[88px]" onOpen={() => setOpen(i + 1)} />
+          ))}
+        </div>
+      </div>
+      {row.length > 0 && (
+        <div className="mt-12 grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+          {row.map((item, i) => (
+            <VisualCard key={item.title} item={item} height="clamp(240px, 24vw, 320px)" textMin="md:min-h-[114px]" onOpen={() => setOpen(i + 3)} />
+          ))}
+        </div>
+      )}
+      <DesignViewer items={items} index={open} onStep={step} onClose={close} />
+    </>
   );
 };
 
+// Three bands: case studies, presentation design (on the darker stone band) and visual design.
+// The nav's "Work" link goes to the first one (#projects).
 export const ProjectsSection = () => (
-  <section id="projects" className="w-full max-w-7xl mx-auto px-6 py-16 space-y-20">
-    <motion.div {...reveal()}>
-      <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-4 text-center md:text-left">{projects.heading}</h2>
-      <p className="text-muted-foreground text-center md:text-left max-w-2xl text-lg">{projects.intro}</p>
-    </motion.div>
-
-    {/* UI/UX Design */}
-    <div>
-      <SubHeading title={projects.ux.heading} />
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {projects.ux.items.map((item, i) => (
-          <CaseStudyCard key={item.title} item={item} index={i} />
+  <>
+    <section id="projects" aria-labelledby="ux-h" className="w-full max-w-7xl mx-auto px-6 py-24">
+      <SectionHeading id="ux-h" text={projects.ux.heading} muted={projects.ux.headingMuted} />
+      <div className="grid gap-x-6 gap-y-10 md:grid-cols-2 items-start">
+        {projects.ux.items.map((item) => (
+          <CaseStudy key={item.title} item={item} />
         ))}
       </div>
-    </div>
+    </section>
 
-    {/* Presentation Design */}
-    <div>
-      <SubHeading title={projects.presentation.heading} intro={projects.presentation.intro} />
-      <PresentationScroller
-        images={projects.presentation.images}
-        seeMoreLabel={projects.presentation.seeMoreLabel}
-        seeMoreUrl={projects.presentation.seeMoreUrl}
+    <section id="decks" aria-labelledby="decks-h" className="w-full bg-surface py-24 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-6">
+        <SectionHeading
+          id="decks-h"
+          text={projects.presentation.heading}
+          muted={projects.presentation.headingMuted}
+          action={<SeeMoreButton label={projects.presentation.seeMoreLabel} url={projects.presentation.seeMoreUrl} />}
+        />
+      </div>
+      <PresentationScroller images={projects.presentation.images} />
+    </section>
+
+    <section id="visual" aria-labelledby="visual-h" className="w-full max-w-7xl mx-auto px-6 py-24">
+      <SectionHeading
+        id="visual-h"
+        text={projects.visual.heading}
+        muted={projects.visual.headingMuted}
+        narrow
+        action={<SeeMoreButton label={projects.visual.seeMoreLabel} url={projects.visual.seeMoreUrl} />}
       />
-    </div>
-
-    {/* Visual Design */}
-    <div>
-      <SubHeading title={projects.visual.heading} intro={projects.visual.intro} />
-      <VisualHoverGallery
-        items={projects.visual.items}
-        seeMoreLabel={projects.visual.seeMoreLabel}
-        seeMoreUrl={projects.visual.seeMoreUrl}
-      />
-    </div>
-
-  </section>
+      <VisualGrid />
+    </section>
+  </>
 );

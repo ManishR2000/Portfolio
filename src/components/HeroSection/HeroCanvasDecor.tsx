@@ -14,10 +14,8 @@ export const HeroCanvasDecor = ({ sectionRef, avatarRef }: { sectionRef: RefObje
     if (!sec) return;
     const measure = () => {
       const s = sec.getBoundingClientRect(), a = avatarRef.current?.getBoundingClientRect();
-      // The rulers start just below the floating menu bar, like Figma's rulers sit under its toolbar.
-      // The bar is fixed 24px from the top of the screen, so measure its height rather than its position (it animates in).
-      const bar = document.querySelector("header");
-      const top = Math.max(0, Math.round((bar ? 24 + bar.getBoundingClientRect().height + 12 : 0) - (s.top + window.scrollY)));
+      // The rulers sit at the very top of the page; the floating menu bar sits just below them.
+      const top = 0;
       setBox({
         top, w: s.width, h: s.height - top,
         ax: a ? a.left - s.left : 0, aw: a ? a.width : 0,
@@ -78,10 +76,11 @@ export const HeroCanvasDecor = ({ sectionRef, avatarRef }: { sectionRef: RefObje
         </svg>
         <div className="hc-swatch" style={{ left: "6%", bottom: "17%" }}>
           Fill
-          <i style={{ background: "#0b0b0c" }} />
-          <i style={{ background: "#6f8bc4" }} />
-          <i style={{ background: "#c08a5e" }} />
-          <i style={{ background: "#f4f4f5" }} />
+          {/* The portfolio's own colours: near-black ink, teal accent, darker stone, stone ground */}
+          <i style={{ background: "#0a0a0a" }} />
+          <i style={{ background: "#256f82" }} />
+          <i style={{ background: "#d3cec6" }} />
+          <i style={{ background: "#dedad3" }} />
         </div>
       </div>
     </>

@@ -10,10 +10,7 @@ const TechStackSection = () => {
   return (
     <div className="w-full py-6 border-t border-b border-foreground/10 bg-foreground/[0.02] flex flex-col items-center justify-center overflow-hidden">
       <motion.div 
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
         transition={{ duration: 0.8 }}
-        viewport={{ once: true }}
         className="w-full overflow-hidden relative flex items-center"
       >
         {/* Gradients to fade edges */}
