@@ -11,11 +11,9 @@ const TechStackSection = () => {
     <div className="w-full py-6 border-t border-b border-foreground/10 bg-foreground/[0.02] flex flex-col items-center justify-center overflow-hidden">
       <motion.div 
         transition={{ duration: 0.8 }}
-        className="w-full overflow-hidden relative flex items-center"
+        // The pills simply fade out at both edges (a see-through mask), so no coloured box sits over the hero's glow
+        className="w-full overflow-hidden relative flex items-center [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
       >
-        {/* Gradients to fade edges */}
-        <div className="absolute left-0 w-32 h-full bg-gradient-to-r from-background to-transparent z-10 pointer-events-none" />
-        <div className="absolute right-0 w-32 h-full bg-gradient-to-l from-background to-transparent z-10 pointer-events-none" />
         
         {/* Marquee Animation */}
         <div className="flex w-max animate-[marquee_35s_linear_infinite] whitespace-nowrap items-center hover:[animation-play-state:paused] py-1">

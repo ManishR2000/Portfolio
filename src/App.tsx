@@ -12,8 +12,8 @@ import { SmoothCursor } from "./components/lightswind/smooth-cursor";
 function App() {
   return (
     <div className="bg-transparent min-h-screen relative overflow-x-clip selection:bg-primary/30 selection:text-primary-foreground">
-      {/* Teal arrow with a white outline, so it shows on the dark hero and on the light page */}
-      <SmoothCursor glowEffect showTrail trailLength={4} color="#256f82" className="text-white" />
+      {/* Teal arrow with a white outline, so it shows on the dark hero and on the light page. No glow: the old purple glow was removed. */}
+      <SmoothCursor color="#256f82" className="text-white" />
         <Header />
 
         <main className="w-full flex flex-col border-none">

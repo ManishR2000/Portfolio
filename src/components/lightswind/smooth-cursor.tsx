@@ -252,7 +252,7 @@ export function SmoothCursor({
           zIndex: 9999,
           pointerEvents: "none",
           willChange: "transform",
-          filter: glowEffect ? "drop-shadow(0 0 10px rgba(139, 92, 246, 0.5))" : "none",
+          filter: glowEffect ? "drop-shadow(0 0 8px rgba(37, 111, 130, 0.45))" : "none", // teal, if ever switched on
         }}
         initial={{ scale: 0, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
